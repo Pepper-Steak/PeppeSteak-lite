@@ -9,7 +9,6 @@ import (
 	lendinghandler "github.com/Pepper-Steak/PeppeSteak/backend/internal/presentation/lending"
 	"github.com/Pepper-Steak/PeppeSteak/backend/internal/presentation/openapi"
 	"github.com/Pepper-Steak/PeppeSteak/backend/internal/presentation/processmanager"
-	publicationhandler "github.com/Pepper-Steak/PeppeSteak/backend/internal/presentation/publication"
 )
 
 // Server implements openapi.StrictServerInterface. Operations without a handler fall
@@ -23,18 +22,16 @@ type Server struct {
 
 // Handlers contains each context handler connected to the API server.
 type Handlers struct {
-	Identity                 *identityhandler.Handler
-	Lending                  *lendinghandler.Handler
-	Compute                  *computehandler.CatalogHandler
-	Instances                computehandler.Handler
-	Hosts                    *lendinghandler.HostHandler
-	TemplateAdmin            *computehandler.TemplateAdminHandler
-	VMQueries                computehandler.QueryHandler
-	AdminInstances           computehandler.AdminHandler
-	Publication              *publicationhandler.Handler
-	PublicationRegistrations *publicationhandler.RegistrationHandler
-	OperationQueries         processmanager.Handler
-	ActionRequired           actionhandler.Handler
+	Identity         *identityhandler.Handler
+	Lending          *lendinghandler.Handler
+	Compute          *computehandler.CatalogHandler
+	Instances        computehandler.Handler
+	Hosts            *lendinghandler.HostHandler
+	TemplateAdmin    *computehandler.TemplateAdminHandler
+	VMQueries        computehandler.QueryHandler
+	AdminInstances   computehandler.AdminHandler
+	OperationQueries processmanager.Handler
+	ActionRequired   actionhandler.Handler
 }
 
 // NewServer collects the context handlers.
@@ -195,46 +192,6 @@ func (s Server) GetInstanceConnection(
 	request openapi.GetInstanceConnectionRequestObject,
 ) (openapi.GetInstanceConnectionResponseObject, error) {
 	return s.handlers.VMQueries.GetInstanceConnection(ctx, request)
-}
-
-// ListPublicNames forwards to the publication handler.
-func (s Server) ListPublicNames(
-	ctx context.Context,
-	request openapi.ListPublicNamesRequestObject,
-) (openapi.ListPublicNamesResponseObject, error) {
-	return s.handlers.Publication.ListPublicNames(ctx, request)
-}
-
-// ListEndpoints forwards the published service list to the publication handler.
-func (s Server) ListEndpoints(
-	ctx context.Context,
-	request openapi.ListEndpointsRequestObject,
-) (openapi.ListEndpointsResponseObject, error) {
-	return s.handlers.Publication.ListEndpoints(ctx, request)
-}
-
-// GetEndpoint forwards the published service detail to the publication handler.
-func (s Server) GetEndpoint(
-	ctx context.Context,
-	request openapi.GetEndpointRequestObject,
-) (openapi.GetEndpointResponseObject, error) {
-	return s.handlers.Publication.GetEndpoint(ctx, request)
-}
-
-// CreateEndpoint forwards a Web publication request to the publication handler.
-func (s Server) CreateEndpoint(
-	ctx context.Context,
-	request openapi.CreateEndpointRequestObject,
-) (openapi.CreateEndpointResponseObject, error) {
-	return s.handlers.PublicationRegistrations.CreateEndpoint(ctx, request)
-}
-
-// DeleteEndpoint forwards a Web publication removal request to the publication handler.
-func (s Server) DeleteEndpoint(
-	ctx context.Context,
-	request openapi.DeleteEndpointRequestObject,
-) (openapi.DeleteEndpointResponseObject, error) {
-	return s.handlers.PublicationRegistrations.DeleteEndpoint(ctx, request)
 }
 
 // GetBorrowerLending forwards to the lending handler.

@@ -108,8 +108,7 @@ func (b borrowers) ActingBorrower(
 func TestActingBorrower(t *testing.T) {
 	t.Parallel()
 
-	user := actor.BorrowerReference{UserID: "alice", OrganizationID: ""}
-	team := actor.BorrowerReference{UserID: "", OrganizationID: "team"}
+	user := actor.BorrowerReference{UserID: "alice"}
 
 	for _, testCase := range []struct {
 		name       string
@@ -120,18 +119,17 @@ func TestActingBorrower(t *testing.T) {
 		wantCode   string
 	}{
 		{name: "self", borrowerID: "alice", borrowers: borrowers{ref: user}, want: user},
-		{name: "organization", borrowerID: "team", borrowers: borrowers{ref: team}, want: team},
 		{name: "empty id", borrowerID: "", borrowers: borrowers{ref: user}, wantCode: "x.not_found"},
 		{
 			name:       "not found is renamed",
-			borrowerID: "team",
+			borrowerID: "carol",
 			borrowers:  borrowers{err: apperror.NotFound("borrower.not_found")},
 			wantCode:   "x.not_found",
 		},
 		{
 			name:       "mismatched reference",
-			borrowerID: "team",
-			borrowers:  borrowers{ref: actor.BorrowerReference{OrganizationID: "other"}},
+			borrowerID: "carol",
+			borrowers:  borrowers{ref: actor.BorrowerReference{UserID: "other"}},
 			wantCode:   "x.not_found",
 		},
 		{
@@ -141,14 +139,8 @@ func TestActingBorrower(t *testing.T) {
 			wantCode:   "x.not_found",
 		},
 		{
-			name:       "both kinds set",
-			borrowerID: "team",
-			borrowers:  borrowers{ref: actor.BorrowerReference{UserID: "alice", OrganizationID: "team"}},
-			wantCode:   "x.not_found",
-		},
-		{
 			name:       "lookup failure",
-			borrowerID: "team",
+			borrowerID: "carol",
 			borrowers:  borrowers{err: errLookup},
 			wantErr:    errLookup,
 		},

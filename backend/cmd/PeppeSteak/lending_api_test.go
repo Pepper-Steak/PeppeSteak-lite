@@ -16,13 +16,12 @@ const (
 	userBorrower  = `"borrower":{"kind":"user","id":"dev-alice"}`
 	aliceLending  = "/borrowers/dev-alice/lending"
 	bobLending    = "/borrowers/dev-bob/lending"
-	labLending    = "/borrowers/lab/lending"
 	notFoundCode  = "borrower.not_found"
 	noLendingCode = "lending.not_found"
 	lendingBody   = `{
 ` + userBorrower + `,
 "expiresAt":"2030-01-02T00:00:00Z",
-"limits":{"cpuCores":2,"memoryMiB":2048,"storageGiB":20,"instanceCount":2,"publicNameCount":0}
+"limits":{"cpuCores":2,"memoryMiB":2048,"storageGiB":20,"instanceCount":2}
 }`
 )
 
@@ -52,9 +51,7 @@ func newLendingAPI(t *testing.T) lendingAPI {
 				UserID: "dev-alice",
 			},
 			"dev-bob": {UserID: "dev-bob"},
-			"lab":     {OrganizationID: "lab"},
 		},
-		Memberships: map[string][]lendingtest.Membership{},
 	}
 	clock := &lendingtest.Clock{Time: time.Date(2030, 1, 1, 0, 0, 0, 0, time.UTC)}
 	service := app.NewService(store, access, clock, &lendingtest.IDs{}, nil)
@@ -86,10 +83,10 @@ func (a *lendingAPI) request(session, method, path, body, key string) response {
 	return a.client.raw(method, "/api/v1"+path, []byte(body), headers)
 }
 
-func (a *lendingAPI) create(t *testing.T, body string) openapi.Lending {
+func (a *lendingAPI) create(t *testing.T) openapi.Lending {
 	t.Helper()
 
-	res := a.request(a.owner, http.MethodPost, "/admin/lendings", body, "")
+	res := a.request(a.owner, http.MethodPost, "/admin/lendings", lendingBody, "")
 	if res.status != http.StatusCreated {
 		t.Fatalf("create = %d %s", res.status, res.body)
 	}

@@ -1,7 +1,6 @@
 package main
 
 import (
-	"fmt"
 	"net/http"
 	"strings"
 	"testing"
@@ -15,7 +14,7 @@ func TestLendingAPIUpdate(t *testing.T) {
 	t.Parallel()
 
 	api := newLendingAPI(t)
-	loan := api.create(t, lendingBody)
+	loan := api.create(t)
 	path := "/admin/lendings/" + loan.Id
 
 	extended := "2031-02-03T04:05:06Z"
@@ -45,7 +44,7 @@ func TestLendingAPIUpdate(t *testing.T) {
 		api.owner,
 		http.MethodPatch,
 		path,
-		`{"limits":{"cpuCores":4,"memoryMiB":4096,"storageGiB":40,"instanceCount":3,"publicNameCount":2}}`,
+		`{"limits":{"cpuCores":4,"memoryMiB":4096,"storageGiB":40,"instanceCount":3}}`,
 		"",
 	)
 
@@ -54,7 +53,7 @@ func TestLendingAPIUpdate(t *testing.T) {
 	limits.json(t, &resized)
 
 	wantLimits := openapi.Quota{
-		CpuCores: 4, MemoryMiB: 4096, StorageGiB: 40, InstanceCount: 3, PublicNameCount: 2,
+		CpuCores: 4, MemoryMiB: 4096, StorageGiB: 40, InstanceCount: 3,
 	}
 	if limits.status != http.StatusOK || resized.Limits != wantLimits ||
 		!resized.ExpiresAt.Equal(updated.ExpiresAt) {
@@ -110,7 +109,7 @@ func TestLendingAPIUpdate(t *testing.T) {
 			t.Parallel()
 
 			caseAPI := newLendingAPI(t)
-			caseLoan := caseAPI.create(t, lendingBody)
+			caseLoan := caseAPI.create(t)
 
 			session := caseAPI.owner
 			if test.borrower {
@@ -161,7 +160,7 @@ func TestLendingAPIUpdate(t *testing.T) {
 func TestLendingAPIUpdateValidation(t *testing.T) {
 	t.Parallel()
 
-	otherLimits := `{"cpuCores":4,"memoryMiB":4096,"storageGiB":40,"instanceCount":3,"publicNameCount":2}`
+	otherLimits := `{"cpuCores":4,"memoryMiB":4096,"storageGiB":40,"instanceCount":3}`
 
 	for _, test := range []struct {
 		name  string
@@ -169,15 +168,15 @@ func TestLendingAPIUpdateValidation(t *testing.T) {
 		field string
 	}{
 		{
-			name:  "limits without publicNameCount",
-			body:  `{"limits":{"cpuCores":4,"memoryMiB":4096,"storageGiB":40,"instanceCount":3}}`,
-			field: "limits.publicNameCount",
+			name:  "limits without instanceCount",
+			body:  `{"limits":{"cpuCores":4,"memoryMiB":4096,"storageGiB":40}}`,
+			field: "limits.instanceCount",
 		},
 		{
-			name: "limits with null publicNameCount",
+			name: "limits with null instanceCount",
 			body: `{"limits":{"cpuCores":4,"memoryMiB":4096,"storageGiB":40,` +
-				`"instanceCount":3,"publicNameCount":null}}`,
-			field: "limits.publicNameCount",
+				`"instanceCount":null}}`,
+			field: "limits.instanceCount",
 		},
 		{
 			name:  "null limits with expiry",
@@ -195,7 +194,7 @@ func TestLendingAPIUpdateValidation(t *testing.T) {
 			t.Parallel()
 
 			caseAPI := newLendingAPI(t)
-			caseLoan := caseAPI.create(t, lendingBody)
+			caseLoan := caseAPI.create(t)
 			path := "/admin/lendings/" + caseLoan.Id
 			res := caseAPI.request(caseAPI.owner, http.MethodPatch, path, test.body, "")
 
@@ -229,37 +228,6 @@ func TestLendingAPIUpdateValidation(t *testing.T) {
 			}
 		})
 	}
-
-	for _, testCase := range []struct {
-		name  string
-		count int
-	}{{"positive quota", 2}, {"zero quota", 0}} {
-		t.Run(testCase.name, func(t *testing.T) {
-			t.Parallel()
-
-			caseAPI := newLendingAPI(t)
-			caseLoan := caseAPI.create(t, lendingBody)
-			body := fmt.Sprintf(
-				`{"limits":{"cpuCores":2,"memoryMiB":2048,"storageGiB":20,"instanceCount":2,"publicNameCount":%d}}`,
-				testCase.count,
-			)
-			res := caseAPI.request(
-				caseAPI.owner,
-				http.MethodPatch,
-				"/admin/lendings/"+caseLoan.Id,
-				body,
-				"",
-			)
-
-			var updated openapi.Lending
-
-			res.json(t, &updated)
-
-			if res.status != http.StatusOK || updated.Limits.PublicNameCount != testCase.count {
-				t.Fatalf("publicNameCount %d = %d %s", testCase.count, res.status, res.body)
-			}
-		})
-	}
 }
 
 func TestLendingAPIUpdateUsesSQLiteAdapters(t *testing.T) {
@@ -273,7 +241,7 @@ func TestLendingAPIUpdateUsesSQLiteAdapters(t *testing.T) {
 		"expiresAt": time.Now().UTC().Add(24 * time.Hour),
 		"limits": map[string]int{
 			"cpuCores": 2, "memoryMiB": 2048, "storageGiB": 20,
-			"instanceCount": 2, "publicNameCount": 0,
+			"instanceCount": 2,
 		},
 	})
 	if created.status != http.StatusCreated {
@@ -289,7 +257,7 @@ func TestLendingAPIUpdateUsesSQLiteAdapters(t *testing.T) {
 		"expiresAt": expiry,
 		"limits": map[string]int{
 			"cpuCores": 4, "memoryMiB": 4096, "storageGiB": 40,
-			"instanceCount": 4, "publicNameCount": 1,
+			"instanceCount": 4,
 		},
 	})
 

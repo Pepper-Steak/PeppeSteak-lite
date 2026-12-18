@@ -7,7 +7,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Pepper-Steak/PeppeSteak/backend/internal/application/lending/lendingtest"
 	domain "github.com/Pepper-Steak/PeppeSteak/backend/internal/domain/lending"
 	"github.com/Pepper-Steak/PeppeSteak/backend/internal/presentation/openapi"
 )
@@ -22,7 +21,7 @@ func TestLendingAPILifecycle(t *testing.T) {
 		t.Fatalf("empty list = %d %s", list.status, list.body)
 	}
 
-	loan := api.create(t, lendingBody)
+	loan := api.create(t)
 	for _, test := range []struct {
 		name  string
 		owner bool
@@ -34,7 +33,7 @@ func TestLendingAPILifecycle(t *testing.T) {
 			t.Parallel()
 
 			caseAPI := newLendingAPI(t)
-			caseLoan := caseAPI.create(t, lendingBody)
+			caseLoan := caseAPI.create(t)
 
 			session := caseAPI.alice
 			path := aliceLending
@@ -69,7 +68,7 @@ func TestLendingAPILifecycle(t *testing.T) {
 			t.Parallel()
 
 			caseAPI := newLendingAPI(t)
-			caseAPI.create(t, lendingBody)
+			caseAPI.create(t)
 
 			session := caseAPI.bob
 			if testCase.owner {
@@ -131,7 +130,7 @@ func TestLendingAPIUsesSQLiteAdapters(t *testing.T) {
 		"expiresAt": time.Now().UTC().Add(24 * time.Hour),
 		"limits": map[string]int{
 			"cpuCores": 2, "memoryMiB": 2048, "storageGiB": 20,
-			"instanceCount": 2, "publicNameCount": 0,
+			"instanceCount": 2,
 		},
 	}
 
@@ -308,12 +307,6 @@ func TestLendingAPIValidation(t *testing.T) {
 			code:   notFoundCode,
 		},
 		{
-			name:   "user as organization",
-			body:   strings.ReplaceAll(lendingBody, `"kind":"user"`, `"kind":"organization"`),
-			status: http.StatusNotFound,
-			code:   notFoundCode,
-		},
-		{
 			name:   "unknown borrower kind",
 			body:   strings.ReplaceAll(lendingBody, `"kind":"user"`, `"kind":"team"`),
 			status: http.StatusUnprocessableEntity,
@@ -334,18 +327,18 @@ func TestLendingAPIValidation(t *testing.T) {
 			field:  "borrower",
 		},
 		{
-			name:   "missing zero field",
-			body:   strings.ReplaceAll(lendingBody, `,"publicNameCount":0`, ""),
+			name:   "missing limit field",
+			body:   strings.ReplaceAll(lendingBody, `,"instanceCount":2`, ""),
 			status: http.StatusUnprocessableEntity,
 			code:   "request.required_field",
-			field:  "limits.publicNameCount",
+			field:  "limits.instanceCount",
 		},
 		{
-			name:   "null zero field",
-			body:   strings.ReplaceAll(lendingBody, `"publicNameCount":0`, `"publicNameCount":null`),
+			name:   "null limit field",
+			body:   strings.ReplaceAll(lendingBody, `"instanceCount":2`, `"instanceCount":null`),
 			status: http.StatusUnprocessableEntity,
 			code:   "request.required_field",
-			field:  "limits.publicNameCount",
+			field:  "limits.instanceCount",
 		},
 		{
 			name:   "null borrower",
@@ -392,7 +385,7 @@ func TestLendingAPIActionErrors(t *testing.T) {
 
 	api := newLendingAPI(t)
 
-	loan := api.create(t, lendingBody)
+	loan := api.create(t)
 	for _, test := range []struct {
 		name   string
 		path   string
@@ -432,7 +425,7 @@ func TestLendingAPIActionErrors(t *testing.T) {
 			t.Parallel()
 
 			caseAPI := newLendingAPI(t)
-			caseLoan := caseAPI.create(t, lendingBody)
+			caseLoan := caseAPI.create(t)
 			path := strings.ReplaceAll(test.path, "{lending}", caseLoan.Id)
 			res := caseAPI.request(caseAPI.owner, http.MethodPost, path, "", test.key)
 			requireProblem(t, res, test.status, test.code)
@@ -462,59 +455,4 @@ func TestLendingAPIActionErrors(t *testing.T) {
 	if strings.Contains(string(failed.body), "secret") || len(api.store.Receipts) != 0 {
 		t.Fatal("failure leaked data or committed")
 	}
-}
-
-func TestLendingAPIOrganizations(t *testing.T) {
-	t.Parallel()
-
-	api := newLendingAPI(t)
-	organizationBody := strings.ReplaceAll(
-		lendingBody,
-		userBorrower,
-		`"borrower":{"kind":"organization","id":"lab"}`,
-	)
-	loan := api.create(t, organizationBody)
-
-	outsider := api.request(api.alice, http.MethodGet, labLending, "", "")
-	requireProblem(t, outsider, http.StatusNotFound, notFoundCode)
-
-	api.access.Memberships["dev-alice"] = []lendingtest.Membership{
-		{OrganizationID: "lab", ValidUntil: loan.ExpiresAt},
-	}
-
-	personal := api.request(api.alice, http.MethodGet, aliceLending, "", "")
-	requireProblem(t, personal, http.StatusNotFound, noLendingCode)
-
-	own := api.create(t, lendingBody)
-
-	// 個人と組織の貸出を両方使える人は、借り手ごとに1つずつ引ける。
-	for _, test := range []struct {
-		name string
-		path string
-		want openapi.Lending
-	}{
-		{name: "organization lending", path: labLending, want: loan},
-		{name: "personal lending", path: aliceLending, want: own},
-	} {
-		t.Run(test.name, func(t *testing.T) {
-			t.Parallel()
-
-			res := api.request(api.alice, http.MethodGet, test.path, "", "")
-
-			var got openapi.Lending
-			res.json(t, &got)
-
-			if res.status != http.StatusOK || got != test.want {
-				t.Fatalf("%s = %d %+v", test.path, res.status, got)
-			}
-		})
-	}
-
-	organization := openapi.BorrowerRef{Kind: openapi.BorrowerKindOrganization, Id: "lab"}
-	if loan.Borrower != organization {
-		t.Fatalf("organization borrower = %+v", loan.Borrower)
-	}
-
-	nonMember := api.request(api.bob, http.MethodGet, labLending, "", "")
-	requireProblem(t, nonMember, http.StatusNotFound, notFoundCode)
 }

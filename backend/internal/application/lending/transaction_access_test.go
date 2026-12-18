@@ -89,49 +89,14 @@ func TestIdentityReadsReleaseConnectionBeforeLendingTransaction(t *testing.T) {
 	}
 }
 
-func TestRetryRefreshesOrganizationMembership(t *testing.T) {
-	t.Parallel()
-
-	for _, expired := range []bool{false, true} {
-		t.Run(map[bool]string{false: "removed", true: "expired"}[expired], func(t *testing.T) {
-			t.Parallel()
-
-			env := newFixture()
-			store := guardConnection(&env)
-			env.command.Borrower = organization("lab")
-			create(t, &env)
-			env.access.Memberships["alice"] = []lendingtest.Membership{
-				{OrganizationID: "lab", ValidUntil: env.clock.Time.Add(time.Hour)},
-			}
-			env.store.FailAt, env.store.Failure, env.store.FailuresLeft = "commit", domain.ErrVersionConflict, 1
-			env.store.OnFailure = func() {
-				if expired {
-					env.clock.Time = env.clock.Time.Add(time.Hour)
-				} else {
-					delete(env.access.Memberships, "alice")
-				}
-			}
-			_, err := env.service.GetForBorrower(t.Context(), env.alice, "lab")
-			assertCode(t, err, "borrower.not_found")
-
-			if store.attempts != 2 {
-				t.Fatalf(
-					"transactions = %d, want creation + one read before rejection",
-					store.attempts,
-				)
-			}
-		})
-	}
-}
-
 func TestRetryRefreshesBorrowerResolution(t *testing.T) {
 	t.Parallel()
 
 	env := newFixture()
 	store := guardConnection(&env)
-	env.command.Borrower = organization("lab")
+	env.command.Borrower = individual("carol")
 	env.store.FailAt, env.store.Failure, env.store.FailuresLeft = "commit", domain.ErrVersionConflict, 1
-	env.store.OnFailure = func() { delete(env.access.Borrowers, "lab") }
+	env.store.OnFailure = func() { delete(env.access.Borrowers, "carol") }
 	_, err := env.service.Create(t.Context(), env.owner, env.command)
 	assertCode(t, err, "borrower.not_found")
 

@@ -15,7 +15,7 @@ const userId = "user-demo";
 const displayName = "テスト借り手";
 const terms = {
   expiresAt: "2027-01-10T00:00:00Z",
-  limits: { cpuCores: 2, instanceCount: 1, memoryMiB: 2048, publicNameCount: 0, storageGiB: 10 },
+  limits: { cpuCores: 2, instanceCount: 1, memoryMiB: 2048, storageGiB: 10 },
 };
 const invitation = {
   expiresAt: "2026-12-12T00:00:00Z",
@@ -27,7 +27,7 @@ const lending = {
   borrower,
   id: "lending-demo",
   status: "active",
-  usage: { cpuCores: 0, instanceCount: 0, memoryMiB: 0, publicNameCount: 0, storageGiB: 0 },
+  usage: { cpuCores: 0, instanceCount: 0, memoryMiB: 0, storageGiB: 0 },
 } as const;
 
 const issueMock = (inspect: (request: Request) => void): HttpHandler =>

@@ -12,7 +12,6 @@ interface LendingTermsInput {
   readonly memoryGiB: string;
   readonly storageGiB: string;
   readonly instanceCount: string;
-  readonly publicNameCount: string;
   readonly expiresOn: string;
 }
 
@@ -35,19 +34,12 @@ const millisecondsPerMinute = 60_000;
 const japanOffsetMilliseconds: number =
   japanUtcOffsetHours * minutesPerHour * millisecondsPerMinute;
 
-const countFields: readonly CountField[] = [
-  "cpuCores",
-  "memoryGiB",
-  "storageGiB",
-  "instanceCount",
-  "publicNameCount",
-];
+const countFields: readonly CountField[] = ["cpuCores", "memoryGiB", "storageGiB", "instanceCount"];
 
 const minimums: Readonly<Record<CountField, number>> = {
   cpuCores: 1,
   instanceCount: 1,
   memoryGiB: 1,
-  publicNameCount: 0,
   storageGiB: 1,
 };
 
@@ -114,7 +106,6 @@ const toLimits = (counts: Partial<Record<CountField, number>>): LendingLimits =>
   cpuCores: counts.cpuCores ?? 0,
   instanceCount: counts.instanceCount ?? 0,
   memoryMiB: (counts.memoryGiB ?? 0) * mibPerGib,
-  publicNameCount: counts.publicNameCount ?? 0,
   storageGiB: counts.storageGiB ?? 0,
 });
 
@@ -149,7 +140,6 @@ const lendingTermsInput = ({ expiresAt, limits }: CurrentTerms): LendingTermsInp
   expiresOn: new Date(Date.parse(expiresAt) + japanOffsetMilliseconds).toISOString().slice(0, 10),
   instanceCount: String(limits.instanceCount),
   memoryGiB: String(limits.memoryMiB / mibPerGib),
-  publicNameCount: String(limits.publicNameCount),
   storageGiB: String(limits.storageGiB),
 });
 

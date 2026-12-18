@@ -12,22 +12,21 @@ import (
 const addLending = `-- name: AddLending :exec
 INSERT INTO lending_lendings (
     id, borrower_kind, borrower_id, expires_at, cpu_cores, memory_mib,
-    storage_gib, instance_count, public_name_count, status, version
-) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)
+    storage_gib, instance_count, status, version
+) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)
 `
 
 type AddLendingParams struct {
-	ID              string
-	BorrowerKind    string
-	BorrowerID      string
-	ExpiresAt       string
-	CpuCores        int64
-	MemoryMib       int64
-	StorageGib      int64
-	InstanceCount   int64
-	PublicNameCount int64
-	Status          string
-	Version         int64
+	ID            string
+	BorrowerKind  string
+	BorrowerID    string
+	ExpiresAt     string
+	CpuCores      int64
+	MemoryMib     int64
+	StorageGib    int64
+	InstanceCount int64
+	Status        string
+	Version       int64
 }
 
 func (q *Queries) AddLending(ctx context.Context, arg AddLendingParams) error {
@@ -40,7 +39,6 @@ func (q *Queries) AddLending(ctx context.Context, arg AddLendingParams) error {
 		arg.MemoryMib,
 		arg.StorageGib,
 		arg.InstanceCount,
-		arg.PublicNameCount,
 		arg.Status,
 		arg.Version,
 	)
@@ -49,7 +47,7 @@ func (q *Queries) AddLending(ctx context.Context, arg AddLendingParams) error {
 
 const findLending = `-- name: FindLending :one
 SELECT id, borrower_kind, borrower_id, expires_at, cpu_cores, memory_mib,
-       storage_gib, instance_count, public_name_count, status, version
+       storage_gib, instance_count, status, version
 FROM lending_lendings
 WHERE id = ?1
 `
@@ -66,7 +64,6 @@ func (q *Queries) FindLending(ctx context.Context, id string) (LendingLending, e
 		&i.MemoryMib,
 		&i.StorageGib,
 		&i.InstanceCount,
-		&i.PublicNameCount,
 		&i.Status,
 		&i.Version,
 	)
@@ -106,7 +103,7 @@ func (q *Queries) LendingExists(ctx context.Context, id string) (bool, error) {
 
 const listLendings = `-- name: ListLendings :many
 SELECT id, borrower_kind, borrower_id, expires_at, cpu_cores, memory_mib,
-       storage_gib, instance_count, public_name_count, status, version
+       storage_gib, instance_count, status, version
 FROM lending_lendings
 ORDER BY id
 `
@@ -129,7 +126,6 @@ func (q *Queries) ListLendings(ctx context.Context) ([]LendingLending, error) {
 			&i.MemoryMib,
 			&i.StorageGib,
 			&i.InstanceCount,
-			&i.PublicNameCount,
 			&i.Status,
 			&i.Version,
 		); err != nil {
@@ -151,23 +147,22 @@ UPDATE lending_lendings SET
     borrower_kind = ?1, borrower_id = ?2,
     expires_at = ?3, cpu_cores = ?4,
     memory_mib = ?5, storage_gib = ?6,
-    instance_count = ?7, public_name_count = ?8,
-    status = ?9, version = version + 1
-WHERE id = ?10 AND version = ?11
+    instance_count = ?7,
+    status = ?8, version = version + 1
+WHERE id = ?9 AND version = ?10
 `
 
 type UpdateLendingParams struct {
-	BorrowerKind    string
-	BorrowerID      string
-	ExpiresAt       string
-	CpuCores        int64
-	MemoryMib       int64
-	StorageGib      int64
-	InstanceCount   int64
-	PublicNameCount int64
-	Status          string
-	ID              string
-	Version         int64
+	BorrowerKind  string
+	BorrowerID    string
+	ExpiresAt     string
+	CpuCores      int64
+	MemoryMib     int64
+	StorageGib    int64
+	InstanceCount int64
+	Status        string
+	ID            string
+	Version       int64
 }
 
 func (q *Queries) UpdateLending(ctx context.Context, arg UpdateLendingParams) (int64, error) {
@@ -179,7 +174,6 @@ func (q *Queries) UpdateLending(ctx context.Context, arg UpdateLendingParams) (i
 		arg.MemoryMib,
 		arg.StorageGib,
 		arg.InstanceCount,
-		arg.PublicNameCount,
 		arg.Status,
 		arg.ID,
 		arg.Version,

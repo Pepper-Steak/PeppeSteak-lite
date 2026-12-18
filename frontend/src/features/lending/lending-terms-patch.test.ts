@@ -4,7 +4,7 @@ import { lendingTermsInput, toLendingTermsPatch } from "./lendingTerms.ts";
 const now = new Date("2026-12-10T00:00:00Z");
 const current = {
   expiresAt: "2024-06-30T15:00:00Z",
-  limits: { cpuCores: 4, instanceCount: 2, memoryMiB: 1536, publicNameCount: 0, storageGiB: 20 },
+  limits: { cpuCores: 4, instanceCount: 2, memoryMiB: 1536, storageGiB: 20 },
 };
 
 describe("既存貸出の条件変更", () => {

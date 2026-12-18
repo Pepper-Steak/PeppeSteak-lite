@@ -7,7 +7,7 @@ describe("はじめにの進行中の手順", () => {
   it.each([
     { hasKeys: false, hasInstance: false, current: "接続の鍵を登録" },
     { hasKeys: true, hasInstance: false, current: "VM を作成" },
-    { hasKeys: true, hasInstance: true, current: "Web で公開" },
+    { hasKeys: true, hasInstance: true, current: "VM に接続" },
   ])("$current を主な操作として示す", ({ hasKeys, hasInstance, current }) => {
     renderScreen(
       <BorrowerStartPresentational

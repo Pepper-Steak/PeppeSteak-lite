@@ -18,7 +18,6 @@ const fields: readonly { readonly key: LendingTermsField; readonly label: string
   { key: "memoryGiB", label: "メモリ（GiB）" },
   { key: "storageGiB", label: "ディスク（GiB）" },
   { key: "instanceCount", label: "VM（台）" },
-  { key: "publicNameCount", label: "公開名（件）" },
 ];
 
 const TermFields = ({ editor }: { readonly editor: Editor }): ReactElement => (

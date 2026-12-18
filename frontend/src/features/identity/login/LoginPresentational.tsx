@@ -19,7 +19,6 @@ type LoginProps = LoginActions &
     | { readonly state: "normal" }
     | { readonly state: "session" }
     | { readonly state: "unregistered" }
-    | { readonly state: "excluded" }
   );
 
 const loginLead = "貸し手に登録されたアカウントで入ります";
@@ -36,11 +35,6 @@ const notices = {
     detail:
       "PeppeSteak は招待制です。貸し手から届いた招待リンクを開いて、アカウントを紐付けてください。",
     title: "このアカウントは登録されていません。",
-    tone: "error",
-  },
-  excluded: {
-    detail: undefined,
-    title: "このアカウントは組織から除外されています。組織の管理者に確認してください。",
     tone: "error",
   },
 } as const;

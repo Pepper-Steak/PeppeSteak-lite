@@ -17,7 +17,6 @@ const text = {
   },
   forbiddenContact: {
     lender: "必要なら貸し手に相談してください。",
-    orgAdmin: "必要なら組織の管理者に相談してください。",
   },
   notfound: {
     body: "削除されたか、URL が間違っている可能性があります。",
@@ -54,10 +53,10 @@ const backLink = (props: ErrorPagePresentationalProps): BackLink => {
 
 /**
  * 403 で案内する相談先。コンテナが Problem の `code` から決める。
- * `auth.owner_required` は貸し手、`organization.admin_required` は組織の管理者。
+ * `auth.owner_required` は貸し手。
  * 貸し手自身が見る場合や、相談しても解決しない拒否（`request.cross_origin` など）は `none`。
  */
-export type ErrorPageForbiddenContact = "lender" | "orgAdmin" | "none";
+export type ErrorPageForbiddenContact = "lender" | "none";
 
 /** 404 の戻り先の画面。戻る文字リンクには行き先の画面名を書く（ui-guidelines.md）。 */
 export type ErrorPageBackTarget = keyof typeof text.back;

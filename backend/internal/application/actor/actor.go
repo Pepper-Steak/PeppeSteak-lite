@@ -30,43 +30,25 @@ func PrincipalFromContext(ctx context.Context) (Principal, error) {
 	return principal, nil
 }
 
-const (
-	// BorrowerKindUser identifies an individual borrower.
-	BorrowerKindUser = "user"
-	// BorrowerKindOrganization identifies an organization borrower.
-	BorrowerKindOrganization = "organization"
-)
+// BorrowerKindUser identifies an individual borrower. 組織の借り手は後の版で足す。
+const BorrowerKindUser = "user"
 
-// BorrowerReference points to either a user or an organization.
+// BorrowerReference points to an individual borrower.
 type BorrowerReference struct {
-	UserID         string
-	OrganizationID string
+	UserID string
 }
 
-// ID は参照している借り手の ID を返す。個人なら利用者 ID、組織なら組織 ID。
+// ID は参照している借り手の利用者 ID を返す。
 func (b BorrowerReference) ID() string {
-	if b.OrganizationID != "" {
-		return b.OrganizationID
-	}
-
 	return b.UserID
 }
 
-// Kind は借り手の種別（BorrowerKindUser か BorrowerKindOrganization）を返す。
-func (b BorrowerReference) Kind() string {
-	if b.OrganizationID != "" {
-		return BorrowerKindOrganization
-	}
-
+// Kind は借り手の種別を返す。
+func (BorrowerReference) Kind() string {
 	return BorrowerKindUser
 }
 
-// Is は参照が borrowerID の借り手だけを指しているかを返す。
+// Is は参照が borrowerID の借り手を指しているかを返す。
 func (b BorrowerReference) Is(borrowerID string) bool {
-	return borrowerID != "" && b.valid() && b.ID() == borrowerID
-}
-
-// valid は個人と組織のどちらか一方だけを指しているかを返す。
-func (b BorrowerReference) valid() bool {
-	return (b.UserID == "") != (b.OrganizationID == "")
+	return borrowerID != "" && b.UserID == borrowerID
 }

@@ -40,7 +40,7 @@ describe("借り手一覧の4状態", () => {
               id: "lending-1",
               name: "Sample",
               status: { label: "貸出中", tone: "ok" },
-              usage: { cpu: usage, disk: usage, memory: usage, names: usage, vms: usage },
+              usage: { cpu: usage, disk: usage, memory: usage, vms: usage },
             },
           ],
         }}

@@ -48,9 +48,6 @@ const DoneNotice = ({ kind }: { readonly kind: DoneKind }): ReactElement | undef
   if (kind === "created") {
     return <Notice title="VM の作成を受け付けました。" tone="success" />;
   }
-  if (kind === "published") {
-    return <Notice title="Web 公開の操作が完了しました。" tone="success" />;
-  }
   return <Notice title="操作が完了しませんでした。操作履歴を確認してください。" tone="error" />;
 };
 
@@ -81,12 +78,6 @@ const Usage = ({ lending }: { readonly lending: ConsoleLending }): ReactElement 
           limit={lending.limits.storageGiB}
           unit="GiB"
           used={lending.usage.storageGiB}
-        />
-        <UsageBar
-          label="公開名"
-          limit={lending.limits.publicNameCount}
-          unit="個"
-          used={lending.usage.publicNameCount}
         />
       </Stack>
     </Card>
@@ -161,11 +152,11 @@ const nextActionCopy = (next: NextAction): NextActionCopy => {
       title: "接続の鍵を登録して、利用を始めましょう。",
     };
   }
-  if (next === "publish") {
+  if (next === "connect") {
     return {
-      href: "/borrower/publications",
-      label: "Web で公開",
-      title: "VM の準備ができたら、Web で公開できます。",
+      href: "/borrower/vms",
+      label: "VM",
+      title: "VM の詳細から接続案内を開き、SSH で接続できます。",
     };
   }
   if (next === "retry") {

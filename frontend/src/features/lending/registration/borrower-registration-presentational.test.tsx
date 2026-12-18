@@ -14,7 +14,6 @@ const form: Props["form"] = {
     expiresAt: field,
     instanceCount: field,
     memoryMiB: field,
-    publicNameCount: field,
     storageGiB: field,
   },
   onPresetChange: fieldChange,

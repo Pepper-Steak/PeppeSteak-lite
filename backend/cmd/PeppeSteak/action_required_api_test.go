@@ -57,12 +57,7 @@ func (actionUsers) FindByID(
 type actionSessions struct{}
 
 func (actionSessions) Authenticate(_ context.Context, token string) (appactor.Principal, error) {
-	role := "borrower"
-	if token == "org-admin" {
-		role = "organization_admin"
-	}
-
-	return appactor.Principal{UserID: token, Role: role}, nil
+	return appactor.Principal{UserID: token, Role: "borrower"}, nil
 }
 
 func newActionClient(
@@ -75,7 +70,6 @@ func newActionClient(
 
 	ownerAccess := identity.NewService(
 		actionUsers{},
-		identity.NoOrganizations{},
 		nil,
 		nil,
 		nil,
@@ -112,20 +106,8 @@ func TestActionRequiredAuthorizationAndFailures(t *testing.T) {
 	requireProblem(t, api.raw(http.MethodGet, "/api/v1"+actionPath, nil, nil),
 		http.StatusUnauthorized, "auth.unauthenticated")
 
-	for _, testCase := range []struct {
-		name string
-		user string
-	}{
-		{name: "borrower", user: "alice"},
-		{name: "organization admin", user: "org-admin"},
-	} {
-		t.Run(testCase.name, func(t *testing.T) {
-			t.Parallel()
-
-			requireProblem(t, api.as(testCase.user, http.MethodGet, actionPath, nil),
-				http.StatusForbidden, "auth.owner_required")
-		})
-	}
+	requireProblem(t, api.as("alice", http.MethodGet, actionPath, nil),
+		http.StatusForbidden, "auth.owner_required")
 
 	if got := store.reads.Load(); got != 0 {
 		t.Fatalf("unauthorized requests read the store %d times", got)
@@ -212,19 +194,14 @@ func assertActionResponse(
 	t.Helper()
 
 	want := map[domain.Reason]string{
-		domain.OperationRetryLimitReached:        "operation",
-		domain.OperationWaitingForInput:          "operation",
-		domain.PublicationCertificateUnavailable: "endpoint",
-		domain.StateDriftUnrecoverable:           "resource",
-		domain.ComputeHostUnreachable:            "compute_host",
-		domain.WorkerStopped:                     "worker",
-		domain.SecretExpiring:                    "secret",
-		domain.DatacenterFirewallDisabled:        "compute_host",
-		domain.StorageUsageHigh:                  "storage",
-		domain.OrganizationApplicationPending:    "organization",
-		domain.OrganizationWithoutAdmin:          "organization",
-		domain.GitHubOrgSyncFailed:               "organization",
-		domain.GitHubOrgLinkLost:                 "organization",
+		domain.OperationRetryLimitReached: "operation",
+		domain.OperationWaitingForInput:   "operation",
+		domain.StateDriftUnrecoverable:    "resource",
+		domain.ComputeHostUnreachable:     "compute_host",
+		domain.WorkerStopped:              "worker",
+		domain.SecretExpiring:             "secret",
+		domain.DatacenterFirewallDisabled: "compute_host",
+		domain.StorageUsageHigh:           "storage",
 	}
 	if len(list.Items) != len(want) {
 		t.Fatalf("got %d items, want %d", len(list.Items), len(want))
@@ -286,12 +263,6 @@ func actionSnapshot(now time.Time) *domain.Snapshot {
 		},
 		Observations: []domain.Observation{
 			{
-				Reason:     domain.PublicationCertificateUnavailable,
-				Target:     domain.Reference{ID: "web"},
-				Present:    true,
-				DetectedAt: detected,
-			},
-			{
 				Reason:     domain.StateDriftUnrecoverable,
 				Target:     domain.Reference{Name: "VM"},
 				Present:    true,
@@ -320,30 +291,6 @@ func actionSnapshot(now time.Time) *domain.Snapshot {
 				Percent:    92.5,
 				ObservedAt: detected,
 			},
-		},
-		Organizations: actionOrganizations(detected),
-	}
-}
-
-func actionOrganizations(detectedAt time.Time) []domain.Organization {
-	return []domain.Organization{
-		{
-			Target:    domain.Reference{ID: "applicant"},
-			Kind:      "invitation",
-			Status:    "pending",
-			AppliedAt: detectedAt,
-		},
-		{
-			Target: domain.Reference{ID: "no-admin"}, Kind: "invitation", Status: "approved",
-			Admins: &domain.AdministratorObservation{Present: false, CheckedAt: detectedAt},
-		},
-		{
-			Target: domain.Reference{ID: "sync-failed"}, Kind: "github_org", Status: "approved",
-			GitHub: &domain.GitHubObservation{State: "failed", DetectedAt: detectedAt},
-		},
-		{
-			Target: domain.Reference{ID: "link-lost"}, Kind: "github_org", Status: "approved",
-			GitHub: &domain.GitHubObservation{State: "link_lost", DetectedAt: detectedAt},
 		},
 	}
 }

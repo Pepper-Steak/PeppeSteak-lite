@@ -36,10 +36,6 @@ func seedDevUsers(ctx context.Context, users domain.Repository) error {
 			return fmt.Errorf("build dev user %s: %w", seed.id, err)
 		}
 
-		if seed.role == domain.RoleBorrower {
-			user = user.WithPersonalInvitation()
-		}
-
 		err = users.Add(ctx, user)
 		if err != nil {
 			return fmt.Errorf("seed dev user %s: %w", seed.id, err)

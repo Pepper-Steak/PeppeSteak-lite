@@ -14,7 +14,6 @@ const notFound = 404;
 const lending = "/borrowers/{borrowerId}/lending";
 const instances = "/borrowers/{borrowerId}/instances";
 const operations = "/borrowers/{borrowerId}/operations";
-const endpoints = "/borrowers/{borrowerId}/endpoints";
 
 describe("読み込みエラーの画面遷移", () => {
   it.each([
@@ -39,7 +38,6 @@ describe("読み込みエラーの画面遷移", () => {
       mockApiJson("get", lending, ok, { body: personalLending }),
       mockApiJson("get", instances, ok, { body: { items: [] } }),
       mockApiJson("get", operations, ok, { body: { items: [] } }),
-      mockApiJson("get", endpoints, ok, { body: { items: [] } }),
       mockApiJson("get", "/catalog/sizes", ok, { body: { items: [] } }),
     );
     try {

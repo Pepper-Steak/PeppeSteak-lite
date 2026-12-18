@@ -7,8 +7,7 @@ export type FieldName =
   | "cpuCores"
   | "memoryMiB"
   | "storageGiB"
-  | "instanceCount"
-  | "publicNameCount";
+  | "instanceCount";
 
 export const labels: Readonly<Record<FieldName, string>> = {
   displayName: "誰に渡すかのメモ",
@@ -17,7 +16,6 @@ export const labels: Readonly<Record<FieldName, string>> = {
   memoryMiB: "メモリ（GiB）",
   storageGiB: "ディスク（GiB）",
   instanceCount: "VM 台数",
-  publicNameCount: "公開名の数",
 };
 
 export const resourceFields: readonly FieldName[] = [
@@ -25,7 +23,6 @@ export const resourceFields: readonly FieldName[] = [
   "memoryMiB",
   "storageGiB",
   "instanceCount",
-  "publicNameCount",
 ];
 
 /** 欄の下に添える補足。 */

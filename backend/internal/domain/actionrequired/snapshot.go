@@ -5,12 +5,11 @@ import "time"
 
 // Snapshot combines current observations and public identifiers supplied by the source contexts.
 type Snapshot struct {
-	Operations    []Operation
-	Observations  []Observation
-	Worker        *WorkerRun
-	Secrets       []SecretSchedule
-	Storage       []StorageUsage
-	Organizations []Organization
+	Operations   []Operation
+	Observations []Observation
+	Worker       *WorkerRun
+	Secrets      []SecretSchedule
+	Storage      []StorageUsage
 }
 
 // Reference contains only an API identifier and an optional display name.
@@ -27,7 +26,7 @@ type Operation struct {
 }
 
 // Observation represents a current or resolved discrepancy recorded by a source context.
-// Reason is one of the certificate, drift, connectivity and firewall reasons.
+// Reason is one of the drift, connectivity and firewall reasons.
 type Observation struct {
 	Reason     Reason
 	Target     Reference
@@ -55,27 +54,4 @@ type StorageUsage struct {
 	Target     Reference
 	Percent    float64
 	ObservedAt time.Time
-}
-
-// Organization describes current identity state. A nil observation represents unknown state.
-type Organization struct {
-	Target    Reference
-	Kind      string
-	Status    string
-	AppliedAt time.Time
-	Admins    *AdministratorObservation
-	GitHub    *GitHubObservation
-}
-
-// AdministratorObservation gives identity's result after evaluating effective memberships.
-type AdministratorObservation struct {
-	Present   bool
-	CheckedAt time.Time
-}
-
-// GitHubObservation distinguishes a failed sync from confirmed absence in the installation list.
-// State is "failed", "link_lost", "synced" or empty when unobserved.
-type GitHubObservation struct {
-	State      string
-	DetectedAt time.Time
 }

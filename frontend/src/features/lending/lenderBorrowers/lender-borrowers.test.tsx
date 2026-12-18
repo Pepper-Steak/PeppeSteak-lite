@@ -19,7 +19,6 @@ const quota = {
   cpuCores: 2,
   instanceCount: 1,
   memoryMiB: 1024,
-  publicNameCount: 1,
   storageGiB: 32,
 };
 const record: components["schemas"]["Lending"] = {
@@ -56,7 +55,6 @@ const handlers = (lending: components["schemas"]["Lending"]): readonly HttpHandl
       items: [{ displayName: name, externalIdentities: [], id: "test-user", role: "borrower" }],
     },
   }),
-  mockApiJson("get", "/admin/organizations", ok, { body: { items: [] } }),
   mockApiJson("get", "/catalog/sizes", ok, {
     body: {
       items: [{ id: vm.sizeId, name: "Test size", cpuCores: 2, memoryMiB: 1024, storageGiB: 32 }],

@@ -27,10 +27,9 @@ const quota = {
   cpuCores: 4,
   instanceCount: 2,
   memoryMiB: 4096,
-  publicNameCount: 1,
   storageGiB: 32,
 };
-const usage = { cpuCores: 0, instanceCount: 0, memoryMiB: 0, publicNameCount: 0, storageGiB: 0 };
+const usage = { cpuCores: 0, instanceCount: 0, memoryMiB: 0, storageGiB: 0 };
 
 const mockLending = (days: number, status: components["schemas"]["LendingStatus"]): HttpHandler =>
   mockApiJson("get", lendingPath, ok, {

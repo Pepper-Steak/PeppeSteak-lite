@@ -16,7 +16,6 @@ const owner: BorrowerOwner = {
   displayName: "Alice",
   id: "alice",
   kind: "user",
-  organizationAdmin: false,
 };
 const runningOperation: Operation = {
   borrower: { id: owner.id, kind: "user" },

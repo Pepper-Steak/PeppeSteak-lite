@@ -15,11 +15,7 @@ import {
   instancePowerLabel,
   instancePowerTone,
 } from "../instanceLabels.ts";
-import {
-  ConnectionSection,
-  EndpointSection,
-  KeyLookupSection,
-} from "./instanceDetailConnection.tsx";
+import { ConnectionSection, KeyLookupSection } from "./instanceDetailConnection.tsx";
 import { instanceDetailCopy as copy } from "./instanceDetailCopy.ts";
 import type { ReadyInstanceDetailProps } from "./instanceDetailTypes.ts";
 
@@ -28,23 +24,6 @@ const isLendingPaused = (lending: Lending): boolean => {
     return false;
   }
   return lending.status === "paused";
-};
-
-const StopImpact = ({
-  endpoints,
-}: {
-  readonly endpoints: ReadyInstanceDetailProps["endpoints"];
-}): ReactElement | undefined => {
-  if (endpoints.length === 0) {
-    return undefined;
-  }
-  const publicNames = endpoints.map((endpoint) => endpoint.publicName).join("、");
-  return (
-    <Notice
-      title={`VM を停止すると、関連する Web 公開も利用できなくなります（${publicNames}）。`}
-      tone="warn"
-    />
-  );
 };
 
 const InstanceState = ({
@@ -95,14 +74,12 @@ const PowerAction = ({
   instance,
   busy,
   isPaused,
-  endpoints,
   onStart,
   onStop,
 }: {
   readonly instance: ComputeInstance;
   readonly busy: boolean;
   readonly isPaused: boolean;
-  readonly endpoints: ReadyInstanceDetailProps["endpoints"];
   readonly onStart: () => void;
   readonly onStop: () => void;
 }): ReactElement => {
@@ -111,12 +88,9 @@ const PowerAction = ({
   }
   if (instance.observedState === "running") {
     return (
-      <>
-        <StopImpact endpoints={endpoints} />
-        <Button busy={busy} disabled={isPaused} onClick={onStop} variant="secondary">
-          {copy.stop}
-        </Button>
-      </>
+      <Button busy={busy} disabled={isPaused} onClick={onStop} variant="secondary">
+        {copy.stop}
+      </Button>
     );
   }
   if (instance.observedState === "stopped") {
@@ -199,13 +173,11 @@ export const InstanceDetailActions = (props: ReadyInstanceDetailProps): ReactEle
       keyLookupBusy={props.keyLookupBusy}
       onToggleKeyLookup={props.onToggleKeyLookup}
     />
-    <EndpointSection endpoints={props.endpoints} />
     <Section title={copy.title}>
       <Card>
         <Stack>
           <PowerAction
             busy={props.busy}
-            endpoints={props.endpoints}
             instance={props.instance}
             isPaused={isLendingPaused(props.lending)}
             onStart={props.onStart}

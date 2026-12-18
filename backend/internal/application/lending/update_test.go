@@ -85,7 +85,7 @@ func TestUpdateRejections(t *testing.T) {
 			prepare: func(t *testing.T, env *fixture, view app.View) {
 				t.Helper()
 
-				usage, err := domain.NewResources(2, 2048, 20, 2, 1)
+				usage, err := domain.NewResources(2, 2048, 20, 2)
 				if err != nil {
 					t.Fatal(err)
 				}
@@ -94,7 +94,7 @@ func TestUpdateRejections(t *testing.T) {
 			},
 			command: func(*fixture) app.UpdateCommand {
 				return app.UpdateCommand{Limits: &app.ResourcesData{
-					CPUCores: 2, MemoryMiB: 2048, StorageGiB: 20, InstanceCount: 1, PublicNameCount: 1,
+					CPUCores: 2, MemoryMiB: 2048, StorageGiB: 20, InstanceCount: 1,
 				}}
 			},
 			code: "lending.limits_below_usage",
@@ -177,7 +177,7 @@ func TestUpdateSuccess(t *testing.T) {
 			status: domain.Paused,
 			command: func(*fixture) app.UpdateCommand {
 				return app.UpdateCommand{Limits: &app.ResourcesData{
-					CPUCores: 4, MemoryMiB: 4096, StorageGiB: 40, InstanceCount: 3, PublicNameCount: 2,
+					CPUCores: 4, MemoryMiB: 4096, StorageGiB: 40, InstanceCount: 3,
 				}}
 			},
 		},
@@ -190,7 +190,7 @@ func TestUpdateSuccess(t *testing.T) {
 				return app.UpdateCommand{
 					ExpiresAt: &expiry,
 					Limits: &app.ResourcesData{
-						CPUCores: 1, MemoryMiB: 1024, StorageGiB: 10, InstanceCount: 1, PublicNameCount: 1,
+						CPUCores: 1, MemoryMiB: 1024, StorageGiB: 10, InstanceCount: 1,
 					},
 				}
 			},
@@ -202,7 +202,7 @@ func TestUpdateSuccess(t *testing.T) {
 			env, events, view := newUpdateFixture(t)
 			*events = nil
 
-			usage, err := domain.NewResources(1, 1024, 10, 1, 1)
+			usage, err := domain.NewResources(1, 1024, 10, 1)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -230,7 +230,7 @@ func TestUpdateSuccess(t *testing.T) {
 			if got.ID != view.ID || got.Status != test.status.String() ||
 				!got.ExpiresAt.Equal(wantExpiry) || got.Limits != wantLimits ||
 				got.Usage != (app.ResourcesData{
-					CPUCores: 1, MemoryMiB: 1024, StorageGiB: 10, InstanceCount: 1, PublicNameCount: 1,
+					CPUCores: 1, MemoryMiB: 1024, StorageGiB: 10, InstanceCount: 1,
 				}) {
 				t.Fatalf("view = %+v", got)
 			}
@@ -239,7 +239,7 @@ func TestUpdateSuccess(t *testing.T) {
 			if !stored.ExpiresAt().Equal(wantExpiry) || stored.Status() != test.status ||
 				stored.Version() != before.Version()+1 ||
 				stored.Limits().CPUCores() != wantLimits.CPUCores ||
-				stored.Limits().PublicNameCount() != wantLimits.PublicNameCount {
+				stored.Limits().InstanceCount() != wantLimits.InstanceCount {
 				t.Fatalf("stored = %+v", stored)
 			}
 

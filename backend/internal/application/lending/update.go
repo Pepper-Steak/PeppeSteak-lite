@@ -98,7 +98,6 @@ func (s *Service) applyUpdate(
 			command.Limits.MemoryMiB,
 			command.Limits.StorageGiB,
 			command.Limits.InstanceCount,
-			command.Limits.PublicNameCount,
 		)
 		if limitsErr != nil {
 			return domain.Lending{}, limitsErr

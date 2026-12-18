@@ -14,8 +14,8 @@ AI が資料を参照するときは、このファイルの指針を確認し�
 
 Backend・Frontend・Worker・テストに同じコンテキスト名を使う。Backend と Worker は DDD の層分けを維持する。Frontend は [機能ごとの構成の ADR](docs/adr/2026-12-13-frontend-feature-structure.md) に従い、層ではなく機能ごとにまとめる。
 
-- identity / lending / compute / publication を初期の境界づけられたコンテキストとする。
-- Backend と Worker では各層の下をコンテキストで分け、`domain/<context>` などに配置する。Frontend は `features/<context>/` を使い、identity / lending / compute / publication の用語を揃える。
+- identity / lending / compute を初期の境界づけられたコンテキストとする。Web 公開（publication）と組織は後回しにした（[最小構成の ADR](docs/adr/2026-12-18-minimal-single-desktop.md)）。
+- Backend と Worker では各層の下をコンテキストで分け、`domain/<context>` などに配置する。Frontend は `features/<context>/` を使い、identity / lending / compute の用語を揃える。
 - Backend と Worker では Entity・Value Object・集約が不変条件と有効な状態遷移を守る。入力チェックだけに依存しない。
 - Backend と Worker では集約の内部を外部から自由に書き換えない。IDで参照し、他の集約を丸ごと保持しない。
 - Backend と Worker の domain は標準ライブラリの純粋な処理と同じコンテキストの domain にのみ依存する。
@@ -66,4 +66,4 @@ DDD の依存方向は dependency-cruiser と depguard でも検証する。
 `pnpm install --frozen-lockfile` の後、`pnpm run check` を実行する。
 Backend と Worker では業務ルールを domain、認可・競合・冪等性を application、外部製品の変換を infrastructure で検証する。Frontend では機能内の純粋な関数、Container の API 操作、Presentation の表示をそれぞれ確かめる。
 実装された利用の流れには E2E を追加する。未実装機能を検証済みとしない。
-実機の検証には専用の VM・利用者・公開名を使い、既存の個人用 VM を対象に含めない。
+実機の検証には専用の VM・利用者を使い、既存の個人用 VM を対象に含めない。

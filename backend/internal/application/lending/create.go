@@ -112,24 +112,18 @@ func borrowerReference(borrower BorrowerData) (appactor.BorrowerReference, error
 		)
 	}
 
-	switch borrower.Kind {
-	case appactor.BorrowerKindUser:
-		return appactor.BorrowerReference{UserID: borrower.ID, OrganizationID: ""}, nil
-	case appactor.BorrowerKindOrganization:
-		return appactor.BorrowerReference{UserID: "", OrganizationID: borrower.ID}, nil
-	default:
+	if borrower.Kind != appactor.BorrowerKindUser {
 		return appactor.BorrowerReference{}, invalidBorrower(
 			"borrower.kind",
-			"borrower.kind must be user or organization",
+			"borrower.kind must be user",
 		)
 	}
+
+	return appactor.BorrowerReference{UserID: borrower.ID}, nil
 }
 
 func toBorrower(reference appactor.BorrowerReference) (domain.Borrower, error) {
-	return domain.NewBorrower(
-		domain.UserID(reference.UserID),
-		domain.OrganizationID(reference.OrganizationID),
-	)
+	return domain.NewBorrower(domain.UserID(reference.UserID))
 }
 
 func (s *Service) newLending(
@@ -142,7 +136,7 @@ func (s *Service) newLending(
 	}
 
 	limits, err := domain.NewResources(command.Limits.CPUCores, command.Limits.MemoryMiB,
-		command.Limits.StorageGiB, command.Limits.InstanceCount, command.Limits.PublicNameCount)
+		command.Limits.StorageGiB, command.Limits.InstanceCount)
 	if err != nil {
 		return domain.Lending{}, err
 	}

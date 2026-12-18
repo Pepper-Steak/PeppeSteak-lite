@@ -8,13 +8,13 @@ import "../../../shell/app.css";
 
 const fee = "利用料金：メンバーに昼飯1回おごり";
 const logIn = "ログイン";
-const lead = "自宅の計算資源を、借り手が使える形で貸し出すための管理画面です。";
-const eligibility = "招待されたアカウント、または参加している組織のアカウントで利用できます。";
+const lead = "余っているパソコンの計算資源を、信頼できる少人数に貸し出すための管理画面です。";
+const eligibility = "貸し手に招待されたアカウントで利用できます。";
 const features = [
   { title: "容易に貸す", description: "借り手ごとの資源の上限と貸出期限を設定できます。" },
   {
     title: "容易に使う",
-    description: "VM を作り、SSH で接続したり、Web サービスを公開したりできます。",
+    description: "VM を作り、自分のパソコンを閉じても動き続ける環境に SSH で接続できます。",
   },
   { title: "セキュアに貸す", description: "借り手ごとに権限・通信・資源を分けます。" },
   { title: "確実に終える", description: "期限や貸し手の操作で貸出が終了します。" },
@@ -24,8 +24,7 @@ const steps = [
   "SSH 公開鍵を登録します。",
   "VM を作ります。",
   "SSH で接続します。",
-  "必要なら Web サービスを公開します。",
-  "期限が来ると、VM への接続や Web 公開が利用できなくなります。",
+  "期限が来ると、VM への接続が利用できなくなります。",
 ] as const;
 
 const IntroductionPresentational = ({ loginTo }: { readonly loginTo: string }): ReactElement => (

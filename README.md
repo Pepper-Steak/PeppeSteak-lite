@@ -1,12 +1,14 @@
 # PeppeSteak
 
-自身の計算資源を、他人へ容易かつセキュアに貸し出すためのプロダクト。
-学生5人・約3か月のチーム開発カリキュラムとして作成し、初期の貸出先は信頼できる少人数を想定する。
+余っているパソコンの計算資源を、信頼できる少人数へ容易かつセキュアに貸し出すためのプロダクト。
+学生のチーム開発カリキュラムとして作成する。
 開発はCodex Pro、Claude MAX等を用いたコーディングを前提とする。
 
-初期は Proxmox VE 上の VM を貸し出す。貸し手が借り手・上限・期限を管理し、借り手は自分の VM を作成・起動・停止できる。
-借り手は踏み台を経由して自分の VM へ SSH 接続し、必要なら VM 内の Web サービスを `<名前>.iaas.tukushityann.net` で HTTPS 公開できる。
-DNS は Route 53 で完結させ、公開・解除では Worker が公開名の CNAME・Caddy の経路・VM の Firewall を変更する。初期版は IPv4 だけで公開する。
+初期版は、メンバーが用意するデスクトップ1台の Proxmox VE 上の VM を貸し出す。貸し手が借り手・上限・期限を管理し、借り手は自分の VM を作成・起動・停止できる。
+借り手は踏み台を経由して自分の VM へ SSH 接続する。VM 内の Web アプリは `ssh -L` で手元から確認する。
+
+このリポジトリは [Pepper-Steak/PeppeSteak](https://github.com/Pepper-Steak/PeppeSteak) から分けた最小構成の版である。
+Web 公開と組織は後回しにし、元のリポジトリの設計と実装を参照して足す（[最小構成の ADR](docs/adr/2026-12-18-minimal-single-desktop.md)）。
 
 利用料金のユーモア要素は「メンバーに昼飯1回おごり」。
 
@@ -19,9 +21,9 @@ DNS は Route 53 で完結させ、公開・解除では Worker が公開名の 
 | [構想・初期スコープ](docs/PRD.md) | 誰に何を提供するか、初期機能、完成条件 |
 | [事実・決定・未決事項の索引](docs/decisions.md) | 対象別の事実、ADR、GitHub Issues への入口 |
 | [資料の追加・更新方法](docs/README.md) | 事実・決定・Issue の追加、索引の更新、PR の進め方 |
-| [アーキテクチャ全体](docs/architecture/architecture.md) | 構成、リソース、処理の流れ、公開名と DNS |
-| [インフラ構成](docs/architecture/infrastructure.md) | 配置、貸出容量、提供ホストの準備、検証環境、HTTPS、IdP の登録、管理 VM の配置と更新、秘密情報、ログと記録、悪用への対応、保存・復旧、再起動と停電、停止の影響 |
-| [ネットワーク構成](docs/architecture/network.md) | VLAN、通信制御、Proxmox Firewall、踏み台 |
+| [アーキテクチャ全体](docs/architecture/architecture.md) | 構成、リソース、処理の流れ |
+| [インフラ構成](docs/architecture/infrastructure.md) | 配置、構築先の要件と手順、貸出容量、VM の払い出し、管理 VM の配置と更新、秘密情報、ログと記録、保存・復旧、再起動と停電、停止の影響 |
+| [ネットワーク構成](docs/architecture/network.md) | bridge とサブネット、通信制御、Proxmox Firewall、踏み台 |
 | [バックエンド](docs/architecture/backend.md) | API、Worker、照会専用入口、外部製品との連携 |
 | [フロントエンド](docs/architecture/frontend.md) | 画面、接続案内、状態の表示 |
 | [UI の決まり](docs/architecture/ui-guidelines.md) | 配置、ボタンと確認の段階、状態とお知らせ、入力、言葉、日時、一覧、アクセシビリティ |

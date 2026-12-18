@@ -1,17 +1,17 @@
 -- name: GetUser :one
-SELECT id, display_name, role, version, personal_invite
+SELECT id, display_name, role, version
 FROM identity_users
 WHERE id = sqlc.arg(id);
 
 
 -- name: ListUsers :many
-SELECT id, display_name, role, version, personal_invite
+SELECT id, display_name, role, version
 FROM identity_users
 ORDER BY id;
 
 -- name: AddUser :exec
-INSERT INTO identity_users (id, display_name, role, version, personal_invite)
-VALUES (sqlc.arg(id), sqlc.arg(display_name), sqlc.arg(role), sqlc.arg(version), sqlc.arg(personal_invite));
+INSERT INTO identity_users (id, display_name, role, version)
+VALUES (sqlc.arg(id), sqlc.arg(display_name), sqlc.arg(role), sqlc.arg(version));
 
 -- name: UpdateUser :execrows
 UPDATE identity_users

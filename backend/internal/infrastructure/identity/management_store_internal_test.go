@@ -46,7 +46,7 @@ func TestManagementTransactionRollbackAndConcurrentConsumption(t *testing.T) {
 
 	now := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
 
-	invite, err := domain.NewInvitation("invite", account.ID(), "", "digest", now)
+	invite, err := domain.NewInvitation("invite", account.ID(), "digest", now)
 	if err != nil {
 		t.Fatal(err)
 	}

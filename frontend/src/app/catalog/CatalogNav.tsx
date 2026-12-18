@@ -1,4 +1,4 @@
-import { Globe, History, House, KeyRound, Server } from "lucide-react";
+import { History, House, KeyRound, Server } from "lucide-react";
 import { type ReactElement, useState } from "react";
 import { NavRail } from "../../components/ui/AppShell/NavRail.tsx";
 import { Button } from "../../components/ui/Button/Button.tsx";
@@ -9,7 +9,6 @@ const navItems = [
   { end: true, icon: House, label: "ホーム", to: "/" },
   { icon: Server, label: "VM", to: "/vms" },
   { icon: KeyRound, label: "接続の鍵", to: "/ssh-keys" },
-  { icon: Globe, label: "Web で公開", to: "/publications" },
   { count: { label: "要対応", value: 2 }, icon: History, label: "部品の一覧", to: "/_ui" },
 ] as const;
 

@@ -12,9 +12,9 @@ const before: BorrowerLending = {
   borrowerKind: "user",
   expiresAt: "2030-12-08T00:00:00Z",
   id: "sample-lending",
-  limits: { cpuCores: 4, instanceCount: 2, memoryMiB: 2048, publicNameCount: 1, storageGiB: 32 },
+  limits: { cpuCores: 4, instanceCount: 2, memoryMiB: 2048, storageGiB: 32 },
   status: "active",
-  usage: { cpuCores: 0, instanceCount: 0, memoryMiB: 0, publicNameCount: 0, storageGiB: 0 },
+  usage: { cpuCores: 0, instanceCount: 0, memoryMiB: 0, storageGiB: 0 },
 };
 const changeLimits: GuardedTermsUpdate["patch"] = { limits: { ...before.limits, memoryMiB: 4096 } };
 const newExpiry = "2030-12-09T00:00:00Z";

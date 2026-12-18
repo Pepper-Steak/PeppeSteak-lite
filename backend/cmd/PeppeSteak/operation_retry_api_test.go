@@ -141,19 +141,16 @@ func TestRetryAuthorization(t *testing.T) {
 		borrower   string
 		borrowKind string
 		target     string
-		member     bool
 		status     int
 		code       string
 	}{
-		{"member", "alice", "team", "organization", "instance", true, http.StatusAccepted, ""},
-		{"expired", "alice", "team", "organization", "instance", false, http.StatusNotFound, "operation.not_found"},
-		{"unrelated", "bob", "alice", "user", "instance", false, http.StatusNotFound, "operation.not_found"},
-		{"collision", "alice", "alice", "organization", "instance", false, http.StatusNotFound, "operation.not_found"},
-		{"anonymous", "", "alice", "user", "instance", false, http.StatusUnauthorized, "auth.unauthenticated"},
-		{"owner", "owner", "team", "organization", "instance", false, http.StatusAccepted, ""},
-		{"lending owner", "owner", "alice", "user", "lending", false, http.StatusAccepted, ""},
-		{"lending borrower", "alice", "alice", "user", "lending", false, http.StatusForbidden, "auth.owner_required"},
-		{"hidden lending", "bob", "alice", "user", "lending", false, http.StatusNotFound, "operation.not_found"},
+		{"borrower", "alice", "alice", "user", "instance", http.StatusAccepted, ""},
+		{"unrelated", "bob", "alice", "user", "instance", http.StatusNotFound, "operation.not_found"},
+		{"anonymous", "", "alice", "user", "instance", http.StatusUnauthorized, "auth.unauthenticated"},
+		{"owner", "owner", "alice", "user", "instance", http.StatusAccepted, ""},
+		{"lending owner", "owner", "alice", "user", "lending", http.StatusAccepted, ""},
+		{"lending borrower", "alice", "alice", "user", "lending", http.StatusForbidden, "auth.owner_required"},
+		{"hidden lending", "bob", "alice", "user", "lending", http.StatusNotFound, "operation.not_found"},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			t.Parallel()
@@ -164,17 +161,14 @@ func TestRetryAuthorization(t *testing.T) {
 
 			if test.target == "lending" {
 				record.Kind, record.TargetID = "pause_lending", "lease"
-				record.Steps = []app.OperationStepView{{Name: "remove_routes", Status: "failed"}}
-				record.Failure.Step = "remove_routes"
-			}
-
-			var access operationAccess
-			if test.member {
-				access.membershipUntil = now.Add(time.Minute)
+				record.Steps = []app.OperationStepView{{Name: "block_bastion", Status: "failed"}}
+				record.Failure.Step = "block_bastion"
 			}
 
 			store := newRetryStore(&record, now)
-			api := newOperationHTTP(t, store, store, access, func() time.Time { return now })
+			api := newOperationHTTP(
+				t, store, store, operationAccess{}, func() time.Time { return now },
+			)
 			res := api.retry(test.user, record.ID, retryKeyFirst)
 
 			if test.code != "" {
@@ -286,19 +280,19 @@ func TestRetryRejectsOtherStatesAndInvalidRequests(t *testing.T) {
 	})
 }
 
-func TestRetryReceiptReauthorizesAndPreservesSnapshot(t *testing.T) {
+func TestRetryReceiptPreservesSnapshot(t *testing.T) {
 	t.Parallel()
 
 	now := time.Unix(1000, 0).UTC()
 	record := retryHistory(now)[3]
-	record.Borrower = app.BorrowerData{Kind: appactor.BorrowerKindOrganization, ID: "team"}
+	record.Borrower = app.BorrowerData{Kind: appactor.BorrowerKindUser, ID: "alice"}
 	store := newRetryStore(&record, now)
 	store.receipts[retryKey{actor: "alice", key: "existing-01"}] = app.Receipt{
 		ActorID: "alice",
 		Key:     "existing-01",
 		Request: app.NewRequestIdentity("stop_instance", record.ID),
 	}
-	access := operationAccess{membershipUntil: now.Add(time.Minute)}
+	access := operationAccess{}
 
 	var clock atomic.Int64
 
@@ -335,13 +329,6 @@ func TestRetryReceiptReauthorizesAndPreservesSnapshot(t *testing.T) {
 		api.retry("alice", "other", retryKeyFirst),
 		http.StatusUnprocessableEntity,
 		"request.idempotency_mismatch",
-	)
-	clock.Store(access.membershipUntil.Unix())
-	requireProblem(
-		t,
-		api.retry("alice", record.ID, retryKeyFirst),
-		http.StatusNotFound,
-		"operation.not_found",
 	)
 }
 

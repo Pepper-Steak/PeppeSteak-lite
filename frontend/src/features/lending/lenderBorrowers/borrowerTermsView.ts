@@ -46,7 +46,6 @@ const messages: Readonly<Record<LendingTermsField, string>> = {
   expiresOn: "期限を YYYY-MM-DD の形式で入力してください。",
   instanceCount: "1 以上の整数を入力してください。",
   memoryGiB: "1 以上の整数を入力してください。",
-  publicNameCount: "0 以上の整数を入力してください。",
   storageGiB: "1 以上の整数を入力してください。",
 };
 
@@ -58,7 +57,6 @@ const viewErrors = (errors: LendingTermsErrors): Partial<Record<LendingTermsFiel
     "memoryGiB",
     "storageGiB",
     "instanceCount",
-    "publicNameCount",
   ];
   for (const field of fields) {
     if (errors[field] === "past") {

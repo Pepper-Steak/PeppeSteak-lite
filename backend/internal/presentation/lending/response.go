@@ -28,18 +28,16 @@ func toLending(view *app.View) openapi.Lending {
 		Status:    openapi.LendingStatus(view.Status),
 		ExpiresAt: view.ExpiresAt,
 		Limits: openapi.Quota{
-			CpuCores:        view.Limits.CPUCores,
-			MemoryMiB:       view.Limits.MemoryMiB,
-			StorageGiB:      view.Limits.StorageGiB,
-			InstanceCount:   view.Limits.InstanceCount,
-			PublicNameCount: view.Limits.PublicNameCount,
+			CpuCores:      view.Limits.CPUCores,
+			MemoryMiB:     view.Limits.MemoryMiB,
+			StorageGiB:    view.Limits.StorageGiB,
+			InstanceCount: view.Limits.InstanceCount,
 		},
 		Usage: openapi.ResourceUsage{
-			CpuCores:        view.Usage.CPUCores,
-			MemoryMiB:       view.Usage.MemoryMiB,
-			StorageGiB:      view.Usage.StorageGiB,
-			InstanceCount:   view.Usage.InstanceCount,
-			PublicNameCount: view.Usage.PublicNameCount,
+			CpuCores:      view.Usage.CPUCores,
+			MemoryMiB:     view.Usage.MemoryMiB,
+			StorageGiB:    view.Usage.StorageGiB,
+			InstanceCount: view.Usage.InstanceCount,
 		},
 	}
 }

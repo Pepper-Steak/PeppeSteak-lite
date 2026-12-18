@@ -5,7 +5,6 @@
 package sqlc
 
 import (
-	"database/sql"
 	"time"
 )
 
@@ -32,44 +31,11 @@ type IdentityExternalIdentity struct {
 }
 
 type IdentityInvitation struct {
-	ID             string
-	UserID         string
-	OrganizationID string
-	Digest         string
-	ExpiresAt      time.Time
-	Consumed       bool
-}
-
-type IdentityOrganization struct {
-	ID                 string
-	Kind               string
-	Name               string
-	Purpose            string
-	Status             string
-	ApplicantID        string
-	GoogleMode         string
-	GoogleDomain       string
-	WorkspaceCanCreate bool
-	GithubOrgID        string
-	GithubOrgName      string
-	CreatedAt          time.Time
-	Version            int64
-}
-
-type IdentityOrganizationExclusion struct {
-	ID             string
-	OrganizationID string
-	UserID         string
-}
-
-type IdentityOrganizationMembership struct {
-	ID             string
-	OrganizationID string
-	UserID         string
-	Route          string
-	Admin          bool
-	VerifiedAt     sql.NullTime
-	Position       int64
+	ID        string
+	UserID    string
+	Digest    string
+	ExpiresAt time.Time
+	Consumed  bool
 }
 
 type IdentitySshKey struct {
@@ -83,9 +49,8 @@ type IdentitySshKey struct {
 }
 
 type IdentityUser struct {
-	ID             string
-	DisplayName    string
-	Role           string
-	Version        int64
-	PersonalInvite bool
+	ID          string
+	DisplayName string
+	Role        string
+	Version     int64
 }

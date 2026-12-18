@@ -1,10 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import {
-  type AdminUser,
-  adminOrganizationsOptions,
-  adminUsersOptions,
-  type Organization,
-} from "../../api/identity.ts";
+import { type AdminUser, adminUsersOptions } from "../../api/identity.ts";
 import { adminLendingsOptions, type BorrowerLending } from "../../api/lending.ts";
 
 interface LendingRead<Data> {
@@ -13,33 +8,20 @@ interface LendingRead<Data> {
   readonly refetch: () => void;
 }
 
-const namesByBorrower = (
-  users: readonly AdminUser[],
-  organizations: readonly Organization[],
-): Map<string, string> => {
-  const names = new Map<string, string>();
-  for (const user of users) {
-    names.set(`user:${user.id}`, user.displayName);
-  }
-  for (const organization of organizations) {
-    names.set(`organization:${organization.id}`, organization.name);
-  }
-  return names;
-};
+const namesByUser = (users: readonly AdminUser[]): Map<string, string> =>
+  new Map(users.map((user) => [user.id, user.displayName]));
 
 const useNamedLendings = (): LendingRead<readonly BorrowerLending[]> => {
   const lendings = useQuery(adminLendingsOptions());
   const hasLendings = (lendings.data?.length ?? 0) > 0;
   const users = useQuery({ ...adminUsersOptions(), enabled: hasLendings });
-  const organizations = useQuery({ ...adminOrganizationsOptions(), enabled: hasLendings });
-  const areNamesPending = [users.status, organizations.status].includes("pending");
-  if (lendings.data === undefined || (hasLendings && areNamesPending)) {
+  if (lendings.data === undefined || (hasLendings && users.status === "pending")) {
     return { data: undefined, error: lendings.error ?? undefined, refetch: lendings.refetch };
   }
-  const names = namesByBorrower(users.data ?? [], organizations.data ?? []);
+  const names = namesByUser(users.data ?? []);
   const data = lendings.data.map((lending) => ({
     ...lending,
-    name: names.get(`${lending.borrowerKind}:${lending.borrowerId}`),
+    name: names.get(lending.borrowerId),
   }));
   return { data, error: lendings.error ?? undefined, refetch: lendings.refetch };
 };

@@ -2,16 +2,13 @@ import { type QueryKey, type UseQueryResult, useQuery } from "@tanstack/react-qu
 import type { ComputeInstance, InstanceConnection } from "../../../api/compute.ts";
 import { connectionOptions, instanceOptions } from "../../../api/compute.ts";
 import { lendingOptions } from "../../../api/lending.ts";
-import { endpointsOptions } from "../../../api/publication.ts";
 import { refetchWhile } from "../../../lib/refetchWhile.ts";
 import type { BorrowerOwner } from "../../identity/public.ts";
 import type { Lending } from "../../lending/public.ts";
-import type { PublicationEndpoint } from "../../publication/public.ts";
 
 interface InstanceDetailReads {
   readonly instance: UseQueryResult<ComputeInstance, Error>;
   readonly connection: UseQueryResult<InstanceConnection, Error>;
-  readonly endpoints: UseQueryResult<readonly PublicationEndpoint[], Error>;
   readonly lending: UseQueryResult<Lending, Error>;
   readonly instanceKey: QueryKey;
 }
@@ -21,13 +18,6 @@ interface InstanceDetailQueryDependencies {
   readonly instanceId: string;
   readonly isDeleting: boolean;
 }
-
-const endpointOperationActivity =
-  (instanceId: string) =>
-  (endpoints: readonly PublicationEndpoint[]): boolean =>
-    endpoints.some(
-      (endpoint) => endpoint.instanceId === instanceId && endpoint.activeOperationId !== undefined,
-    );
 
 const useInstanceDetailQueries = ({
   owner,
@@ -47,14 +37,10 @@ const useInstanceDetailQueries = ({
     enabled: instance.data !== undefined,
     refetchInterval: refetchWhile(({ status }: InstanceConnection) => status === "preparing"),
   });
-  const endpoints = useQuery<readonly PublicationEndpoint[]>({
-    ...endpointsOptions(owner),
-    refetchInterval: refetchWhile(endpointOperationActivity(instanceId)),
-  });
   const lending = useQuery<Lending>({
     ...lendingOptions(owner),
   });
-  return { connection, endpoints, instance, instanceKey: key, lending };
+  return { connection, instance, instanceKey: key, lending };
 };
 
 const useInstanceDetailReads = (

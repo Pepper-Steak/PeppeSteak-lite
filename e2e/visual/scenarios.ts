@@ -17,7 +17,7 @@ const httpUnauthorized = 401;
 // 落ち着いたと判定した時点ではまだ読み込み中の表示のまま撮ってしまう。501 は再試行の対象外。
 const httpNotImplemented = 501;
 
-const personal = { displayName: "田中 太郎", id: "user-1", kind: "user", organizationAdmin: false };
+const personal = { displayName: "田中 太郎", id: "user-1", kind: "user" };
 const borrowersOf = new Map<"borrower" | "owner", Json[]>([
   ["borrower", [personal]],
   ["owner", []],
@@ -27,7 +27,6 @@ const me = (role: "borrower" | "owner"): Overrides => ({
   getMe: {
     body: {
       borrowers: borrowersOf.get(role) ?? [],
-      canCreateOrganization: true,
       displayName: "田中 太郎",
       id: "user-1",
       role,
@@ -65,13 +64,6 @@ const unauthenticated: Overrides = {
   },
 };
 
-const expectedFor = (screen: string): readonly string[] => {
-  if (screen === "借り手/Web で公開") {
-    return ["listEndpoints", "listPublicNames"];
-  }
-  return [];
-};
-
 const borrower = (
   screen: string,
   path: string,
@@ -79,7 +71,7 @@ const borrower = (
   overrides: Overrides = {},
 ): Scenario => ({
   overrides: { ...me("borrower"), ...overrides },
-  expectedOperations: expectedFor(screen),
+  expectedOperations: [],
   path: `borrower${path}`,
   role: "borrower",
   screen,
@@ -98,10 +90,6 @@ const owner = (
   screen,
   states,
 });
-
-const pendingOrganization: Overrides = {
-  listOrganizations: { body: { items: [{ ...sample("Organization"), status: "pending" }] } },
-};
 
 const borrowerScenarios: readonly Scenario[] = [
   borrower(
@@ -141,18 +129,6 @@ const borrowerScenarios: readonly Scenario[] = [
   borrower("借り手/操作履歴", "/operations", { list: "loading" }, hanging("listOperations")),
   borrower("借り手/操作履歴", "/operations", { list: "failed" }, failing("listOperations")),
   borrower("借り手/接続の鍵", "/keys"),
-  borrower("借り手/組織", "/organizations", { org: "none" }, emptyList("listOrganizations")),
-  borrower("借り手/組織", "/organizations", { org: "active" }),
-  borrower("借り手/組織", "/organizations", { org: "pending" }, pendingOrganization),
-  borrower("借り手/Web で公開", "/publications", { list: "normal" }),
-  borrower(
-    "借り手/Web で公開",
-    "/publications",
-    { list: "empty" },
-    emptyList("listEndpoints", "listPublicNames"),
-  ),
-  borrower("借り手/Web で公開", "/publications", { list: "loading" }, hanging("listEndpoints")),
-  borrower("借り手/Web で公開", "/publications", { list: "failed" }, failing("listEndpoints")),
   borrower("借り手/利用案内", "/guide"),
   borrower(
     "公開側/エラー画面",
@@ -184,7 +160,6 @@ const ownerScenarios: readonly Scenario[] = [
   owner("貸し手/処理履歴", "/operations", { list: "empty" }, emptyList("adminListOperations")),
   owner("貸し手/処理履歴", "/operations", { list: "loading" }, hanging("adminListOperations")),
   owner("貸し手/処理履歴", "/operations", { list: "failed" }, failing("adminListOperations")),
-  owner("貸し手/組織（貸し手）", "/organizations"),
   owner("貸し手/利用案内（貸し手）", "/guide"),
 ];
 

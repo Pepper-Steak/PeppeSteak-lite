@@ -1,9 +1,7 @@
 import type { Operation } from "../operation/public.ts";
 
 const operationTitles: ReadonlyMap<Operation["kind"], string> = new Map([
-  ["create_endpoint", "Web 公開の登録"],
   ["create_instance", "VM の作成"],
-  ["delete_endpoint", "Web 公開の解除"],
   ["delete_instance", "VM の削除"],
   ["pause_lending", "貸出の一時停止"],
   ["resume_lending", "貸出の再開"],
@@ -35,30 +33,19 @@ const operationStatusTones: ReadonlyMap<
 
 const operationStepLabels: ReadonlyMap<string, string> = new Map([
   ["allow_bastion", "踏み台を許可"],
-  ["allow_port", "ポートを許可"],
-  ["apply_route", "経路を設定"],
-  ["await_certificate", "証明書を確認"],
   ["await_host_key", "VM の鍵を確認"],
   ["block_bastion", "踏み台を停止"],
   ["clone_template", "テンプレートを複製"],
   ["configure_cloud_init", "初期設定を構成"],
   ["configure_firewall", "ファイアウォールを設定"],
-  ["create_dns_record", "DNS レコードを作成"],
-  ["delete_dns_record", "DNS レコードを削除"],
-  ["delete_dns_records", "DNS レコードを削除"],
   ["power_off", "VM を停止"],
   ["power_off_instances", "VM を停止"],
   ["power_on", "VM を起動"],
-  ["remove_route", "経路を解除"],
-  ["remove_routes", "経路を解除"],
   ["restore_power", "電源を元に戻す"],
-  ["restore_routes", "経路を元に戻す"],
-  ["revoke_port", "ポートを閉じる"],
   ["start_cooldown", "冷却期間を開始"],
 ]);
 
 const operationTargetLabels: ReadonlyMap<string, string> = new Map([
-  ["endpoint", "Web 公開"],
   ["instance", "VM"],
   ["lending", "貸出"],
 ]);

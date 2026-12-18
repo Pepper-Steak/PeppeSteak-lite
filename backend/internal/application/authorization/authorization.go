@@ -57,7 +57,7 @@ func RequireLender(
 // Borrowers は呼び出し元が借り手として操作できるかを、identity の現在の所属から確かめる port。
 type Borrowers interface {
 	// ActingBorrower は userID が borrowerID の借り手として操作できるときに参照を返す。
-	// 本人か、now 時点で所属が有効な組織に限る。それ以外は apperror.NotFound。
+	// 本人に限る。それ以外は apperror.NotFound。
 	ActingBorrower(
 		ctx context.Context,
 		userID, borrowerID string,
@@ -90,8 +90,7 @@ func ActingBorrower(
 		return actor.BorrowerReference{}, err
 	}
 
-	if !borrower.Is(borrowerID) ||
-		(borrower.Kind() == actor.BorrowerKindUser && borrower.UserID != userID) {
+	if !borrower.Is(borrowerID) || borrower.UserID != userID {
 		return actor.BorrowerReference{}, apperror.NotFound(notFound)
 	}
 

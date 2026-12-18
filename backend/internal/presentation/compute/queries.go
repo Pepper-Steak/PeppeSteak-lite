@@ -112,12 +112,5 @@ func instanceDTO(view *app.InstanceView) openapi.Instance {
 }
 
 func borrowerDTO(borrower appactor.BorrowerReference) openapi.BorrowerRef {
-	if borrower.OrganizationID != "" {
-		return openapi.BorrowerRef{
-			Id:   borrower.OrganizationID,
-			Kind: openapi.BorrowerKindOrganization,
-		}
-	}
-
 	return openapi.BorrowerRef{Id: borrower.UserID, Kind: openapi.BorrowerKindUser}
 }

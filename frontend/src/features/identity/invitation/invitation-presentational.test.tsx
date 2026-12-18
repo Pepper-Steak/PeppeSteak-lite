@@ -4,15 +4,13 @@ import { describe, expect, it, vi } from "vitest";
 import { InvitationPresentational } from "./InvitationPresentational.tsx";
 
 describe("招待の表示", () => {
-  it.each(["personal", "organization"] as const)("%s の案内とログイン操作", (state) => {
+  it("個人宛ての案内とログイン操作", () => {
     const google = vi.fn();
     const github = vi.fn();
-    render(<InvitationPresentational onGitHub={github} onGoogle={google} state={state} />);
-    const messages = {
-      personal: "個人宛ての招待です。ログインしてアカウントを紐付けます。",
-      organization: "組織への招待です。ログインして組織に参加します。",
-    } as const;
-    expect(screen.getByText(messages[state])).toBeDefined();
+    render(<InvitationPresentational onGitHub={github} onGoogle={google} state="personal" />);
+    expect(
+      screen.getByText("個人宛ての招待です。ログインしてアカウントを紐付けます。"),
+    ).toBeDefined();
     expect(
       screen.getByText("招待リンクは一度だけ使えます。発行から 72 時間で失効します。"),
     ).toBeDefined();

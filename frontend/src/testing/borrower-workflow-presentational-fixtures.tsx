@@ -15,7 +15,6 @@ export const limits = {
   cpuCores: 4,
   instanceCount: 2,
   memoryMiB: 4096,
-  publicNameCount: 2,
   storageGiB: 40,
 };
 export const activeLending: ConsoleLending = {
@@ -27,7 +26,6 @@ export const activeLending: ConsoleLending = {
     cpuCores: 1,
     instanceCount: 1,
     memoryMiB: 1024,
-    publicNameCount: 0,
     storageGiB: 10,
   },
 };
@@ -93,7 +91,6 @@ export const detailProps = (
   confirmingDelete: false,
   connection: detailConnection("ready"),
   connectionError: false,
-  endpoints: [],
   instance: sampleInstance,
   lending: activeLending,
   now,

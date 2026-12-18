@@ -9,7 +9,6 @@ describe("操作履歴の表示名", () => {
 
   it("対象の種類を日本語にする", () => {
     expect(operationTargetLabel("instance")).toBe("VM");
-    expect(operationTargetLabel("endpoint")).toBe("Web 公開");
     expect(operationTargetLabel("lending")).toBe("貸出");
   });
 });

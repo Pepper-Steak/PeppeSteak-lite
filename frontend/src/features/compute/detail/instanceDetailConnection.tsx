@@ -1,14 +1,13 @@
 import type { ReactElement } from "react";
 import type { InstanceConnection } from "../../../api/compute.ts";
-import { Button, ButtonLink } from "../../../components/ui/Button/Button.tsx";
-import { Card, CardRow, Section } from "../../../components/ui/Card/Card.tsx";
+import { Button } from "../../../components/ui/Button/Button.tsx";
+import { Card, Section } from "../../../components/ui/Card/Card.tsx";
 import { CodeBlock } from "../../../components/ui/CodeBlock/CodeBlock.tsx";
 import { Notice } from "../../../components/ui/Notice/Notice.tsx";
 import { Row, Stack } from "../../../components/ui/Stack/Stack.tsx";
 import { StatusPill } from "../../../components/ui/StatusPill/StatusPill.tsx";
 import { Switch } from "../../../components/ui/Switch/Switch.tsx";
 import { Text } from "../../../components/ui/Text/Text.tsx";
-import type { PublicationEndpoint } from "../../publication/public.ts";
 import { instanceDetailCopy as copy } from "./instanceDetailCopy.ts";
 import type { ReadyInstanceDetailProps } from "./instanceDetailTypes.ts";
 
@@ -118,71 +117,4 @@ const KeyLookupSection = ({
   </Section>
 );
 
-type EndpointStatus = "available" | "failed" | "pending";
-
-const endpointStatus = (endpoint: PublicationEndpoint): EndpointStatus => {
-  if (endpoint.dns === "ready" && endpoint.route === "ready" && endpoint.tls === "ready") {
-    return "available";
-  }
-  if (endpoint.dns === "failed" || endpoint.route === "failed" || endpoint.tls === "failed") {
-    return "failed";
-  }
-  return "pending";
-};
-
-const endpointLabel = (status: EndpointStatus): "利用可能" | "失敗" | "準備中" => {
-  if (status === "available") {
-    return copy.webReady;
-  }
-  if (status === "failed") {
-    return copy.webFailed;
-  }
-  return copy.preparing;
-};
-
-const endpointTone = (status: EndpointStatus): "ok" | "error" | "running" => {
-  if (status === "available") {
-    return "ok";
-  }
-  if (status === "failed") {
-    return "error";
-  }
-  return "running";
-};
-
-const EndpointRow = ({ endpoint }: { readonly endpoint: PublicationEndpoint }): ReactElement => {
-  const status = endpointStatus(endpoint);
-  return (
-    <CardRow>
-      <Row align="between">
-        <Text>{`${endpoint.publicName}:${String(endpoint.port)}`}</Text>
-        <StatusPill label={endpointLabel(status)} tone={endpointTone(status)} />
-      </Row>
-    </CardRow>
-  );
-};
-
-const EndpointSection = ({
-  endpoints,
-}: Pick<ReadyInstanceDetailProps, "endpoints">): ReactElement => {
-  let content: ReactElement;
-  if (endpoints.length === 0) {
-    content = (
-      <Card>
-        <Text>{copy.emptyEndpoints}</Text>
-        <ButtonLink to="/borrower/publications">{copy.endpoint}</ButtonLink>
-      </Card>
-    );
-  } else {
-    content = (
-      <Card variant="list">
-        {endpoints.map((endpoint: PublicationEndpoint) => (
-          <EndpointRow endpoint={endpoint} key={endpoint.id} />
-        ))}
-      </Card>
-    );
-  }
-  return <Section title={copy.endpoint}>{content}</Section>;
-};
-
-export { ConnectionSection, EndpointSection, KeyLookupSection };
+export { ConnectionSection, KeyLookupSection };

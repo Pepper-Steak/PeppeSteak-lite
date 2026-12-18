@@ -688,6 +688,11 @@
       "reference": "2026-12-13-frontend-feature-structure",
       "path": "docs/adr/2026-12-13-frontend-feature-structure.md",
       "legacyId": null
+    },
+    {
+      "reference": "2026-12-18-minimal-single-desktop",
+      "path": "docs/adr/2026-12-18-minimal-single-desktop.md",
+      "legacyId": null
     }
   ],
   "legacyQuestionIssues": [

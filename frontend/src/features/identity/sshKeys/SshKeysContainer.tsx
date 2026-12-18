@@ -264,7 +264,7 @@ export const SshKeysContainer = (): ReactElement => {
   }
   return (
     <SshKeysForUser
-      ownerName={ownerCaption({ kind: "user", displayName: me.data.displayName })}
+      ownerName={ownerCaption({ displayName: me.data.displayName })}
       viewerId={me.data.id}
     />
   );

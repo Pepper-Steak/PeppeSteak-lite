@@ -1,6 +1,0 @@
-@layer screens {
-  .ps-lender-orgs__terms {
-    display: grid;
-    gap: var(--space-16);
-  }
-}

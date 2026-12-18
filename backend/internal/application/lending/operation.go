@@ -26,14 +26,11 @@ const targetLending = "lending"
 func operationStepNames(kind string) []string {
 	switch Action(kind) {
 	case Pause:
-		return []string{"remove_routes", "block_bastion", "power_off_instances"}
+		return []string{"block_bastion", "power_off_instances"}
 	case Resume:
-		return []string{"restore_power", "restore_routes", "allow_bastion"}
+		return []string{"restore_power", "allow_bastion"}
 	case Terminate:
-		return []string{
-			"remove_routes", "delete_dns_records", "block_bastion",
-			"power_off_instances", "start_cooldown",
-		}
+		return []string{"block_bastion", "power_off_instances", "start_cooldown"}
 	default:
 		return nil
 	}

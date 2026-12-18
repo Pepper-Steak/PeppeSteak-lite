@@ -20,15 +20,14 @@ func CanAcceptWork(status string, expiresAt, now time.Time) bool {
 
 // ResourcesData は貸出の入力と出力で使う資源量。
 type ResourcesData struct {
-	CPUCores        int
-	MemoryMiB       int
-	StorageGiB      int
-	InstanceCount   int
-	PublicNameCount int
+	CPUCores      int
+	MemoryMiB     int
+	StorageGiB    int
+	InstanceCount int
 }
 
 // BorrowerData は貸出の入力と出力で使う借り手への参照。
-// Kind は appactor.BorrowerKindUser か appactor.BorrowerKindOrganization。
+// Kind は appactor.BorrowerKindUser。
 type BorrowerData = processmanager.BorrowerData
 
 // View は貸出と使用量の読み取り結果。
@@ -56,22 +55,16 @@ type UpdateCommand struct {
 
 func resourcesData(resources domain.Resources) ResourcesData {
 	return ResourcesData{
-		CPUCores:        resources.CPUCores(),
-		MemoryMiB:       resources.MemoryMiB(),
-		StorageGiB:      resources.StorageGiB(),
-		InstanceCount:   resources.InstanceCount(),
-		PublicNameCount: resources.PublicNameCount(),
+		CPUCores:      resources.CPUCores(),
+		MemoryMiB:     resources.MemoryMiB(),
+		StorageGiB:    resources.StorageGiB(),
+		InstanceCount: resources.InstanceCount(),
 	}
 }
 
 func borrowerData(borrower domain.Borrower) BorrowerData {
-	kind := appactor.BorrowerKindUser
-	if borrower.OrganizationID() != "" {
-		kind = appactor.BorrowerKindOrganization
-	}
-
 	return BorrowerData{
-		Kind: kind,
+		Kind: appactor.BorrowerKindUser,
 		ID:   borrower.ID(),
 	}
 }

@@ -20,13 +20,12 @@ const parse = (raw: string): SavedBorrowerLoanDraft | undefined => {
     return undefined;
   }
 
-  const { cpuCores, expiresAt, instanceCount, memoryMiB, publicNameCount, storageGiB } = terms;
+  const { cpuCores, expiresAt, instanceCount, memoryMiB, storageGiB } = terms;
   if (
     typeof cpuCores !== "string" ||
     typeof expiresAt !== "string" ||
     typeof instanceCount !== "string" ||
     typeof memoryMiB !== "string" ||
-    typeof publicNameCount !== "string" ||
     typeof storageGiB !== "string"
   ) {
     return undefined;
@@ -34,11 +33,11 @@ const parse = (raw: string): SavedBorrowerLoanDraft | undefined => {
 
   return {
     savedAt,
-    terms: { cpuCores, expiresAt, instanceCount, memoryMiB, publicNameCount, storageGiB },
+    terms: { cpuCores, expiresAt, instanceCount, memoryMiB, storageGiB },
   };
 };
 
-/** 組織の申請と同じく、タブを閉じてもブラウザに下書きを残す。 */
+/** タブを閉じてもブラウザに下書きを残す。 */
 export const browserBorrowerRegistrationDraft: BorrowerRegistrationDraftStore = {
   clear: (viewerId: string): void => {
     storeValue("localStorage", key(viewerId));

@@ -19,13 +19,6 @@ const detectedAt = "2026-12-03T04:00:00Z";
 const items: components["schemas"]["ActionRequiredItem"][] = [
   {
     detectedAt,
-    id: "a",
-    reason: "organization_without_admin",
-    summary: "組織に管理者がいません",
-    target: { name: "team", type: "organization" },
-  },
-  {
-    detectedAt,
     id: "b",
     reason: "worker_stopped",
     summary: "Worker が停止",
@@ -49,30 +42,21 @@ const items: components["schemas"]["ActionRequiredItem"][] = [
 
 const capacity = { cpuCores: 8, memoryMiB: 8192, storageGiB: 120 };
 const allocated = { cpuCores: 1, memoryMiB: 2048, storageGiB: 20 };
-const quota: components["schemas"]["Quota"] = { ...capacity, instanceCount: 4, publicNameCount: 2 };
+const quota: components["schemas"]["Quota"] = { ...capacity, instanceCount: 4 };
 const usage: components["schemas"]["ResourceUsage"] = {
   ...allocated,
   instanceCount: 1,
-  publicNameCount: 0,
 };
 
-const sharedBorrowerId = "same-id-for-two-kinds";
+const borrowerId = "borrower-alice";
 const mockLenderDeadlines = (): HttpHandler =>
   mockApiJson("get", "/admin/lendings", ok, {
     body: {
       items: [
         {
-          borrower: { id: sharedBorrowerId, kind: "user" },
+          borrower: { id: borrowerId, kind: "user" },
           expiresAt: detectedAt,
           id: "user-loan",
-          limits: quota,
-          status: "active",
-          usage,
-        },
-        {
-          borrower: { id: sharedBorrowerId, kind: "organization" },
-          expiresAt: detectedAt,
-          id: "organization-loan",
           limits: quota,
           status: "active",
           usage,
@@ -96,24 +80,8 @@ const mockLenderUsers = (): HttpHandler =>
         {
           displayName: "Borrower Alice",
           externalIdentities: [],
-          id: sharedBorrowerId,
+          id: borrowerId,
           role: "borrower",
-        },
-      ],
-    },
-  });
-
-const mockLenderOrganizations = (): HttpHandler =>
-  mockApiJson("get", "/admin/organizations", ok, {
-    body: {
-      items: [
-        {
-          createdAt: detectedAt,
-          id: sharedBorrowerId,
-          kind: "invitation",
-          memberCount: 0,
-          name: "Borrower Team",
-          status: "approved",
         },
       ],
     },
@@ -138,7 +106,6 @@ describe("貸し手の概要", () => {
       mockApiJson("get", "/admin/action-required", ok, { body: { items } }),
       mockLenderDeadlines(),
       mockLenderUsers(),
-      mockLenderOrganizations(),
       mockApiJson("get", "/admin/compute-hosts", ok, {
         body: {
           items: [
@@ -155,15 +122,13 @@ describe("貸し手の概要", () => {
       const actionList = within(await screen.findByRole("region", { name: "要対応" }));
       expect(await actionList.findByText("Worker が停止")).toBeDefined();
       expect(actionList.getByText("再試行の上限です")).toBeDefined();
-      expect(actionList.queryByText("組織に管理者がいません")).toBeNull();
       expect(
         [
           await screen.findByText("Borrower Alice"),
-          screen.getByText("Borrower Team"),
           screen.getByText("利用者（表示名不明、ID: unknown-user）"),
-          screen.queryByText(sharedBorrowerId),
+          screen.queryByText(borrowerId),
         ].map(Boolean),
-      ).toStrictEqual([true, true, true, false]);
+      ).toStrictEqual([true, true, false]);
       expect(
         [
           await screen.findByText("test-host-capacity"),
@@ -184,7 +149,6 @@ describe("貸し手ホームの取得失敗", () => {
       mockApiJson("get", "/admin/action-required", ok, { body: { items } }),
       mockLenderDeadlines(),
       mockLenderUsers(),
-      mockLenderOrganizations(),
       mockApiJson("get", "/admin/compute-hosts", serverErrorStatus, { body: unavailable }),
     );
     try {
@@ -208,9 +172,9 @@ describe("貸し手の要対応", () => {
     try {
       renderConsole("/console/lender/actions");
       expect(await screen.findByRole("heading", { name: "要対応" })).toBeDefined();
-      expect(await screen.findByText("組織に管理者がいません")).toBeDefined();
-      expect(screen.getByRole("link", { name: "組織へ" }).getAttribute("href")).toBe(
-        "/console/lender/organizations",
+      expect(await screen.findByText("Worker が停止")).toBeDefined();
+      expect(screen.getAllByRole("link", { name: "処理履歴へ" })[0]?.getAttribute("href")).toBe(
+        "/console/lender/operations",
       );
       expect(screen.getByRole("link", { name: "提供ホストへ" }).getAttribute("href")).toBe(
         "/console/lender/hosts",

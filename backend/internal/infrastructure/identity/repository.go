@@ -29,10 +29,9 @@ func (r *Repository) Add(ctx context.Context, account domain.User) error {
 			ID: string(
 				account.ID(),
 			),
-			DisplayName:    account.DisplayName(),
-			Role:           string(account.Role()),
-			PersonalInvite: account.PersonallyInvited(),
-			Version:        int64(account.Version()),
+			DisplayName: account.DisplayName(),
+			Role:        string(account.Role()),
+			Version:     int64(account.Version()),
 		})
 		if err != nil {
 			return fmt.Errorf("insert user: %w", err)
@@ -61,9 +60,6 @@ func (r *Repository) FindByID(ctx context.Context, id domain.UserID) (domain.Use
 	account := domain.RestoreUser(
 		domain.UserID(row.ID), row.DisplayName, domain.Role(row.Role), keys, int(row.Version),
 	)
-	if row.PersonalInvite {
-		account = account.WithPersonalInvitation()
-	}
 
 	return account, nil
 }

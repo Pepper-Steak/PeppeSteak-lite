@@ -2,7 +2,6 @@ package identity
 
 import (
 	"context"
-	"time"
 	"unicode/utf8"
 
 	"github.com/Pepper-Steak/PeppeSteak/backend/internal/application/apperror"
@@ -11,7 +10,7 @@ import (
 
 const minimumInvitationTokenRunes = 32
 
-// AcceptInvitation links the verified identity and joins an optional organization atomically with token consumption.
+// AcceptInvitation links the verified identity atomically with token consumption.
 func (s *ManagementService) AcceptInvitation(ctx context.Context, token string) error {
 	session, ok := AuthenticatedSessionFromContext(ctx)
 	if !ok || session.Issuer == "" || session.Subject == "" {
@@ -34,19 +33,12 @@ func (s *ManagementService) AcceptInvitation(ctx context.Context, token string) 
 				return err
 			}
 
-			now := s.clock.Now()
-
-			invitation, err = invitation.Consume(now)
+			invitation, err = invitation.Consume(s.clock.Now())
 			if err != nil {
 				return err
 			}
 
 			err = s.linkInvitedUser(ctx, tx, invitation.UserID(), session)
-			if err != nil {
-				return err
-			}
-
-			err = joinInvitedOrganization(ctx, tx, invitation, now)
 			if err != nil {
 				return err
 			}
@@ -84,32 +76,4 @@ func (s *ManagementService) linkInvitedUser(
 	}
 
 	return tx.SaveUser(ctx, user)
-}
-
-func joinInvitedOrganization(
-	ctx context.Context,
-	tx ManagementTransaction,
-	invitation domain.Invitation,
-	now time.Time,
-) error {
-	if invitation.OrganizationID() == "" {
-		return nil
-	}
-
-	organization, err := tx.FindOrganization(ctx, invitation.OrganizationID())
-	if err != nil {
-		return err
-	}
-
-	eligible, err := eligibleOrganizationAdmins(ctx, tx, &organization, now)
-	if err != nil {
-		return err
-	}
-
-	err = organization.AdmitInvitedMember(invitation.UserID(), now, eligible)
-	if err != nil {
-		return err
-	}
-
-	return tx.SaveOrganization(ctx, &organization)
 }

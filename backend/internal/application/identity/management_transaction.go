@@ -101,7 +101,7 @@ func managementError(err error) error {
 		return mapped
 	}
 
-	return organizationError(err)
+	return err
 }
 
 //nolint:gochecknoglobals // immutable domain-to-API error lookup table

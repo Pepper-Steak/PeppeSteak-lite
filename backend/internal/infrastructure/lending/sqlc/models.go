@@ -5,17 +5,16 @@
 package sqlc
 
 type LendingLending struct {
-	ID              string
-	BorrowerKind    string
-	BorrowerID      string
-	ExpiresAt       string
-	CpuCores        int64
-	MemoryMib       int64
-	StorageGib      int64
-	InstanceCount   int64
-	PublicNameCount int64
-	Status          string
-	Version         int64
+	ID            string
+	BorrowerKind  string
+	BorrowerID    string
+	ExpiresAt     string
+	CpuCores      int64
+	MemoryMib     int64
+	StorageGib    int64
+	InstanceCount int64
+	Status        string
+	Version       int64
 }
 
 type LendingOperation struct {

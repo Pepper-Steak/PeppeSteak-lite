@@ -5,7 +5,6 @@ import { useNow } from "../../../components/ui/DateTime/useNow.ts";
 import { ApiReadFeedback } from "../../../shell/errors/ApiReadFeedback.tsx";
 import { useOwnedConsoleScope } from "../../../shell/layouts/consoleScope.ts";
 import type { Lending } from "../../lending/public.ts";
-import type { PublicationEndpoint } from "../../publication/public.ts";
 import { InstanceDetailPresentational } from "./InstanceDetailPresentational.tsx";
 import type { InstanceDetailState } from "./instanceDetailTypes.ts";
 import { isInstanceForOwner } from "./instanceDetailTypes.ts";
@@ -16,47 +15,38 @@ import { type InstanceDetailReads, useInstanceDetailReads } from "./useInstanceD
 interface DetailData {
   readonly instance: ComputeInstance;
   readonly lending: Lending;
-  readonly endpoints: readonly PublicationEndpoint[];
 }
 
 interface RenderDetailOptions {
   readonly ownerLabel: string | undefined;
-  readonly instanceId: string;
   readonly reads: InstanceDetailReads;
   readonly actions: InstanceDetailActions;
   readonly now: Date;
 }
 
 const detailData = (reads: InstanceDetailReads): DetailData | undefined => {
-  if (
-    reads.instance.data === undefined ||
-    reads.lending.data === undefined ||
-    reads.endpoints.data === undefined
-  ) {
+  if (reads.instance.data === undefined || reads.lending.data === undefined) {
     return undefined;
   }
   return {
-    endpoints: reads.endpoints.data,
     instance: reads.instance.data,
     lending: reads.lending.data,
   };
 };
 
 const hasReadError = (reads: InstanceDetailReads): boolean =>
-  reads.instance.isError || reads.lending.isError || reads.endpoints.isError;
+  reads.instance.isError || reads.lending.isError;
 
 const retryReads = async (reads: InstanceDetailReads): Promise<void> => {
   await Promise.all([
     reads.instance.refetch(),
     reads.connection.refetch(),
-    reads.endpoints.refetch(),
     reads.lending.refetch(),
   ]);
 };
 
 const detailState = ({
   ownerLabel,
-  instanceId,
   reads,
   actions,
   now,
@@ -66,7 +56,7 @@ const detailState = ({
     return {
       feedback: (
         <ApiReadFeedback
-          errors={[reads.instance.error, reads.lending.error, reads.endpoints.error]}
+          errors={[reads.instance.error, reads.lending.error]}
           onRetry={onRetry}
           title="VM の情報を取得できませんでした。"
         />
@@ -79,16 +69,12 @@ const detailState = ({
   if (data === undefined) {
     return { ownerLabel, state: "loading" };
   }
-  const relatedEndpoints = data.endpoints.filter(
-    (endpoint: PublicationEndpoint) => endpoint.instanceId === instanceId,
-  );
   return {
     ...actions,
     actionError: actions.actionError,
     busy: actions.busy,
     connection: reads.connection.data,
     connectionError: reads.connection.isError,
-    endpoints: relatedEndpoints,
     instance: data.instance,
     lending: data.lending,
     now,
@@ -113,7 +99,7 @@ export const InstanceDetailContainer = (): ReactElement => {
     owner,
   });
   const now = useNow();
-  const state = detailState({ actions, instanceId, now, ownerLabel, reads });
+  const state = detailState({ actions, now, ownerLabel, reads });
   if (state.state === "ready" && !isInstanceForOwner(state.instance, owner)) {
     return <Navigate replace={true} state={{ kind: "notfound" }} to="/error" />;
   }

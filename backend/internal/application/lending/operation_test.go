@@ -8,7 +8,6 @@ import (
 
 	appactor "github.com/Pepper-Steak/PeppeSteak/backend/internal/application/actor"
 	app "github.com/Pepper-Steak/PeppeSteak/backend/internal/application/lending"
-	"github.com/Pepper-Steak/PeppeSteak/backend/internal/application/lending/lendingtest"
 	"github.com/Pepper-Steak/PeppeSteak/backend/internal/application/processmanager"
 	domain "github.com/Pepper-Steak/PeppeSteak/backend/internal/domain/lending"
 )
@@ -34,7 +33,6 @@ func TestOperationReplayAndConflict(t *testing.T) {
 		ID: first.ID, Kind: "pause_lending", TargetType: "lending", TargetID: view.ID,
 		Borrower: individual("alice"), LendingID: view.ID, RequestedBy: "owner", Status: "pending",
 		Steps: []processmanager.OperationStepView{
-			{Name: "remove_routes", Status: "pending"},
 			{Name: "block_bastion", Status: "pending"},
 			{Name: "power_off_instances", Status: "pending"},
 		},
@@ -118,15 +116,9 @@ func TestOperationStepsFollowKind(t *testing.T) {
 		paused bool
 		steps  []string
 	}{
-		{action: app.Pause, steps: []string{"remove_routes", "block_bastion", "power_off_instances"}},
-		{action: app.Resume, paused: true, steps: []string{"restore_power", "restore_routes", "allow_bastion"}},
-		{
-			action: app.Terminate,
-			steps: []string{
-				"remove_routes", "delete_dns_records", "block_bastion",
-				"power_off_instances", "start_cooldown",
-			},
-		},
+		{action: app.Pause, steps: []string{"block_bastion", "power_off_instances"}},
+		{action: app.Resume, paused: true, steps: []string{"restore_power", "allow_bastion"}},
+		{action: app.Terminate, steps: []string{"block_bastion", "power_off_instances", "start_cooldown"}},
 	} {
 		t.Run(string(test.action), func(t *testing.T) {
 			t.Parallel()
@@ -170,8 +162,6 @@ func TestOperationVisibleToBorrowerAndOwner(t *testing.T) {
 
 	env := newFixture()
 	personal := create(t, &env)
-	env.command.Borrower = organization("lab")
-	shared := create(t, &env)
 
 	personalOperation, err := env.service.RequestStateChange(
 		t.Context(),
@@ -184,21 +174,7 @@ func TestOperationVisibleToBorrowerAndOwner(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	sharedOperation, err := env.service.RequestStateChange(
-		t.Context(),
-		env.owner,
-		shared.ID,
-		"shared-key",
-		app.Pause,
-	)
-	if err != nil {
-		t.Fatal(err)
-	}
-
 	bob := appactor.Principal{UserID: "bob", Role: "borrower"}
-	env.access.Memberships["bob"] = []lendingtest.Membership{
-		{OrganizationID: "lab", ValidUntil: env.clock.Time.Add(time.Hour)},
-	}
 
 	for _, test := range []struct {
 		name   string
@@ -209,8 +185,6 @@ func TestOperationVisibleToBorrowerAndOwner(t *testing.T) {
 		{name: "owner", caller: env.owner, id: personalOperation.ID},
 		{name: "borrower", caller: env.alice, id: personalOperation.ID},
 		{name: "other borrower", caller: bob, id: personalOperation.ID, code: "operation.not_found"},
-		{name: "member", caller: bob, id: sharedOperation.ID},
-		{name: "non-member", caller: env.alice, id: sharedOperation.ID, code: "operation.not_found"},
 		{name: "missing", caller: env.owner, id: "missing", code: "operation.not_found"},
 		{name: "unauthenticated", id: personalOperation.ID, code: "auth.unauthenticated"},
 	} {
@@ -229,30 +203,6 @@ func TestOperationVisibleToBorrowerAndOwner(t *testing.T) {
 			}
 		})
 	}
-}
-
-func TestOperationHiddenWhenUserIDMatchesOrganizationID(t *testing.T) {
-	t.Parallel()
-
-	env := newFixture()
-	env.access.Borrowers["alice"] = appactor.BorrowerReference{OrganizationID: "alice"}
-	env.command.Borrower = organization("alice")
-	shared := create(t, &env)
-
-	operation, err := env.service.RequestStateChange(
-		t.Context(),
-		env.owner,
-		shared.ID,
-		"collision-key",
-		app.Pause,
-	)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	// 利用者 alice は、同じ ID を持つ組織のメンバーではない。
-	_, err = env.service.GetOperation(t.Context(), env.alice, operation.ID)
-	assertCode(t, err, "operation.not_found")
 }
 
 func TestOperationStatesAndKeys(t *testing.T) {

@@ -6,7 +6,6 @@ import (
 	"maps"
 	"net/http"
 	"net/http/httptest"
-	"strings"
 	"testing"
 )
 
@@ -98,17 +97,15 @@ func TestAuthentication(t *testing.T) {
 		}
 
 		type borrower struct {
-			Kind              string `json:"kind"`
-			ID                string `json:"id"`
-			DisplayName       string `json:"displayName"`
-			OrganizationAdmin bool   `json:"organizationAdmin"`
+			Kind        string `json:"kind"`
+			ID          string `json:"id"`
+			DisplayName string `json:"displayName"`
 		}
 
 		var profile struct {
-			ID                    string     `json:"id"`
-			Role                  string     `json:"role"`
-			CanCreateOrganization bool       `json:"canCreateOrganization"`
-			Borrowers             []borrower `json:"borrowers"`
+			ID        string     `json:"id"`
+			Role      string     `json:"role"`
+			Borrowers []borrower `json:"borrowers"`
 		}
 
 		res.json(t, &profile)
@@ -117,18 +114,9 @@ func TestAuthentication(t *testing.T) {
 			t.Errorf("me = %+v", profile)
 		}
 
-		self := borrower{
-			Kind: "user", ID: "dev-alice", DisplayName: "dev-alice", OrganizationAdmin: false,
-		}
+		self := borrower{Kind: "user", ID: "dev-alice", DisplayName: "dev-alice"}
 		if len(profile.Borrowers) != 1 || profile.Borrowers[0] != self {
 			t.Errorf("borrowers = %+v, want only %+v", profile.Borrowers, self)
-		}
-
-		// 組織の経路を持たない個人の借り手は組織を申請でき、false の項目も省略せずに返す。
-		for _, field := range []string{`"canCreateOrganization":true`, `"organizationAdmin":false`} {
-			if !strings.Contains(string(res.body), field) {
-				t.Errorf("body %s does not contain %s", res.body, field)
-			}
 		}
 	})
 }

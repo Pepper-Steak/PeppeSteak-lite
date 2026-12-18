@@ -4,8 +4,8 @@ import type { ComputeInstance } from "../../compute/public.ts";
 import type { Operation } from "../../operation/public.ts";
 import type { ExpiryStage } from "../expiryStage.ts";
 
-export type DoneKind = "none" | "created" | "published" | "failed";
-export type NextAction = "start" | "create" | "publish" | "retry";
+export type DoneKind = "none" | "created" | "failed";
+export type NextAction = "start" | "create" | "connect" | "retry";
 
 export type BorrowerHomeProps =
   | { readonly state: "loading"; readonly ownerLabel: string | undefined }

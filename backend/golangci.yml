@@ -66,8 +66,6 @@ linters:
               desc: Operation contracts must not depend on a producing context.
             - pkg: github.com/Pepper-Steak/PeppeSteak/backend/internal/application/compute
               desc: Operation contracts must not depend on a producing context.
-            - pkg: github.com/Pepper-Steak/PeppeSteak/backend/internal/application/publication
-              desc: Operation contracts must not depend on a producing context.
             - pkg: github.com/Pepper-Steak/PeppeSteak/backend/internal/application/actionrequired
               desc: Operation contracts must not depend on a consuming context.
         infrastructure:
@@ -103,8 +101,6 @@ linters:
               desc: Use the other context's public application contract.
             - pkg: github.com/Pepper-Steak/PeppeSteak/backend/internal/domain/compute
               desc: Use the other context's public application contract.
-            - pkg: github.com/Pepper-Steak/PeppeSteak/backend/internal/domain/publication
-              desc: Use the other context's public application contract.
             - pkg: github.com/Pepper-Steak/PeppeSteak/backend/internal/domain/actionrequired
               desc: Use the other context's public application contract.
         lending-domain:
@@ -119,8 +115,6 @@ linters:
               desc: Use the other context's public application contract.
             - pkg: github.com/Pepper-Steak/PeppeSteak/backend/internal/domain/compute
               desc: Use the other context's public application contract.
-            - pkg: github.com/Pepper-Steak/PeppeSteak/backend/internal/domain/publication
-              desc: Use the other context's public application contract.
             - pkg: github.com/Pepper-Steak/PeppeSteak/backend/internal/domain/actionrequired
               desc: Use the other context's public application contract.
         compute-domain:
@@ -134,24 +128,6 @@ linters:
             - pkg: github.com/Pepper-Steak/PeppeSteak/backend/internal/domain/identity
               desc: Use the other context's public application contract.
             - pkg: github.com/Pepper-Steak/PeppeSteak/backend/internal/domain/lending
-              desc: Use the other context's public application contract.
-            - pkg: github.com/Pepper-Steak/PeppeSteak/backend/internal/domain/publication
-              desc: Use the other context's public application contract.
-            - pkg: github.com/Pepper-Steak/PeppeSteak/backend/internal/domain/actionrequired
-              desc: Use the other context's public application contract.
-        publication-domain:
-          files:
-            - "**/internal/domain/publication/**"
-            - "**/internal/application/publication/**"
-            - "**/internal/infrastructure/publication/**"
-            - "**/internal/presentation/publication/**"
-          list-mode: lax
-          deny:
-            - pkg: github.com/Pepper-Steak/PeppeSteak/backend/internal/domain/identity
-              desc: Use the other context's public application contract.
-            - pkg: github.com/Pepper-Steak/PeppeSteak/backend/internal/domain/lending
-              desc: Use the other context's public application contract.
-            - pkg: github.com/Pepper-Steak/PeppeSteak/backend/internal/domain/compute
               desc: Use the other context's public application contract.
             - pkg: github.com/Pepper-Steak/PeppeSteak/backend/internal/domain/actionrequired
               desc: Use the other context's public application contract.
@@ -168,8 +144,6 @@ linters:
             - pkg: github.com/Pepper-Steak/PeppeSteak/backend/internal/domain/lending
               desc: Use the other context's public application contract.
             - pkg: github.com/Pepper-Steak/PeppeSteak/backend/internal/domain/compute
-              desc: Use the other context's public application contract.
-            - pkg: github.com/Pepper-Steak/PeppeSteak/backend/internal/domain/publication
               desc: Use the other context's public application contract.
     exhaustruct_v5:
       ignore-patterns:

@@ -81,8 +81,7 @@ func (l LendingProgress) CanRunStep(kind, step string, now time.Time) (bool, err
 	}
 
 	switch step {
-	case "power_off", "remove_route", "delete_dns_record", "revoke_port", "remove_routes",
-		"block_bastion", "power_off_instances", "delete_dns_records", "start_cooldown":
+	case "power_off", "block_bastion", "power_off_instances", "start_cooldown":
 		return true, nil
 	default:
 		return false, nil

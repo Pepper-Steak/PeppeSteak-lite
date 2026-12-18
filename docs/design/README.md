@@ -25,24 +25,22 @@
 | 画面 | モック | screens.md の節 | 状態の設定（最初の値がふだん） |
 | --- | --- | --- | --- |
 | 紹介ページ | [`mock/Landing.dc.html`](mock/Landing.dc.html) | 公開側 › 紹介 | — |
-| ログイン | [`mock/Login.dc.html`](mock/Login.dc.html) | 公開側 › ログイン | `state`: normal / session / unregistered / excluded |
-| 招待の受け入れ | [`mock/Invite.dc.html`](mock/Invite.dc.html) | 公開側 › 招待の受け入れ | `state`: personal / organization / expired / used |
-| エラー画面（権限なし・見つからない） | [`mock/ErrorStates.dc.html`](mock/ErrorStates.dc.html) | 公開側 › エラー画面 | `kind`: forbidden / notfound<br>`contact`: lender / orgAdmin / none<br>`ownerSwitch`: available / none<br>`back`: vmList / home / borrowers |
+| ログイン | [`mock/Login.dc.html`](mock/Login.dc.html) | 公開側 › ログイン | `state`: normal / session / unregistered |
+| 招待の受け入れ | [`mock/Invite.dc.html`](mock/Invite.dc.html) | 公開側 › 招待の受け入れ | `state`: personal / expired / used |
+| エラー画面（権限なし・見つからない） | [`mock/ErrorStates.dc.html`](mock/ErrorStates.dc.html) | 公開側 › エラー画面 | `kind`: forbidden / notfound<br>`contact`: lender / none<br>`ownerSwitch`: available / none<br>`back`: vmList / home / borrowers |
 
 ### 借り手
 
 | 画面 | モック | screens.md の節 | 状態の設定（最初の値がふだん） |
 | --- | --- | --- | --- |
-| 借り手のホーム | [`mock/Main.dc.html`](mock/Main.dc.html) | 借り手 › ホーム | `done`: none / created / published / failed<br>`owner`: personal / org<br>`lending`: active / paused<br>`next`: publish / retry<br>`stage`: normal / soon / urgent |
+| 借り手のホーム | [`mock/Main.dc.html`](mock/Main.dc.html) | 借り手 › ホーム | `done`: none / created / failed<br>`lending`: active / paused<br>`next`: connect / retry<br>`stage`: normal / soon / urgent |
 | 借り手のホーム（はじめて） | [`mock/Start.dc.html`](mock/Start.dc.html) | 借り手 › はじめに | `from`: invite / login<br>`owner`: personal / org |
 | VM の一覧 | [`mock/VmList.dc.html`](mock/VmList.dc.html) | 借り手 › VM の一覧 | `owner`: personal / org |
 | VM の作成 | [`mock/VmCreate.dc.html`](mock/VmCreate.dc.html) | 借り手 › VM の作成 | `lending`: active / paused<br>`owner`: personal / org |
 | VM の作成（空きがないとき） | [`mock/VmCreateError.dc.html`](mock/VmCreateError.dc.html) | 借り手 › VM の作成 | `lending`: active / paused<br>`owner`: personal / org |
 | VM の詳細と接続案内 | [`mock/VmDetail.dc.html`](mock/VmDetail.dc.html) | 借り手 › VM の詳細と接続案内 | `ssh`: recent / never<br>`lending`: active / paused<br>`owner`: personal / org<br>`conn`: ready / preparing / host_key_unknown<br>`fetch`: ok / unknown |
-| Web で公開（公開サービス） | [`mock/Publications.dc.html`](mock/Publications.dc.html) | 借り手 › Web で公開 | `lending`: active / paused<br>`owner`: personal / org<br>`list`: normal / empty / loading / error |
 | 接続の鍵（SSH 公開鍵） | [`mock/SshKeys.dc.html`](mock/SshKeys.dc.html) | 借り手 › 接続の鍵 | — |
 | 操作履歴 | [`mock/Operations.dc.html`](mock/Operations.dc.html) | 借り手 › 操作履歴 | `owner`: personal / org<br>`list`: normal / empty / loading / error |
-| 組織 | [`mock/Org.dc.html`](mock/Org.dc.html) | 借り手 › 組織 | `draft`: none / leaving / restored<br>`role`: admin / member<br>`org`: active / none / pending |
 | 利用案内 | [`mock/Guide.dc.html`](mock/Guide.dc.html) | 借り手 › 利用案内 | — |
 
 ### 貸し手
@@ -56,8 +54,9 @@
 | 提供ホスト | [`mock/LenderHosts.dc.html`](mock/LenderHosts.dc.html) | 貸し手 › 提供ホスト | `list`: normal / empty / loading / error |
 | 貸出の終了 | [`mock/LendingEnd.dc.html`](mock/LendingEnd.dc.html) | 貸し手 › 貸出の終了 | `view`: confirm / running |
 | 貸し手の処理履歴 | [`mock/LenderHistory.dc.html`](mock/LenderHistory.dc.html) | 貸し手 › 処理履歴 | `list`: normal / empty / loading / error |
-| 組織（貸し手） | [`mock/LenderOrgs.dc.html`](mock/LenderOrgs.dc.html) | 貸し手 › 組織（貸し手） | — |
 | 貸し手の利用案内 | [`mock/LenderGuide.dc.html`](mock/LenderGuide.dc.html) | 貸し手 › 利用案内（貸し手） | — |
+
+初期版では組織と Web 公開を扱わない（[最小構成の ADR](../adr/2026-12-18-minimal-single-desktop.md)）。モックの `owner: org` の状態と、`Publications.dc.html`・`Org.dc.html`・`LenderOrgs.dc.html` は後の版のために残しているだけで、実装しない。
 
 ## 更新のしかた
 

@@ -59,17 +59,15 @@ func managementHTTP() (http.Handler, *identitytest.Store) {
 				Identity: presentation.NewHandler(nil, presentation.ManagementServices{
 					Users: service,
 				}, true),
-				Lending:                  nil,
-				Compute:                  nil,
-				Instances:                prescompute.Handler{},
-				Hosts:                    nil,
-				TemplateAdmin:            nil,
-				VMQueries:                prescompute.QueryHandler{},
-				AdminInstances:           prescompute.AdminHandler{},
-				Publication:              nil,
-				PublicationRegistrations: nil,
-				OperationQueries:         presprocessmanager.Handler{},
-				ActionRequired:           presactions.Handler{},
+				Lending:          nil,
+				Compute:          nil,
+				Instances:        prescompute.Handler{},
+				Hosts:            nil,
+				TemplateAdmin:    nil,
+				VMQueries:        prescompute.QueryHandler{},
+				AdminInstances:   prescompute.AdminHandler{},
+				OperationQueries: presprocessmanager.Handler{},
+				ActionRequired:   presactions.Handler{},
 			}),
 			Authenticator:  managementAuth{store: store},
 			AuditLogger:    nil,
@@ -136,13 +134,7 @@ func TestManagementHTTPAuthorization(t *testing.T) {
 
 			handler, store := managementHTTP()
 
-			seedErr := identitytest.SeedOrganizationInvitation(
-				store,
-				token,
-				identitytest.OrganizationState{
-					Approved: true, InvitationBased: true, Administrators: 1,
-				},
-			)
+			seedErr := identitytest.SeedInvitation(store, token)
 			if seedErr != nil {
 				t.Fatal(seedErr)
 			}
@@ -277,60 +269,6 @@ func TestManagementHTTPLifecycle(t *testing.T) {
 	}
 
 	managementStatus(t, managementRequest(t, handler, "GET", "/admin/users", "", "owner"), 401)
-}
-
-func TestOrganizationInvitationHTTP(t *testing.T) {
-	t.Parallel()
-
-	const token = "organization-invitation-token-with-32-characters"
-
-	for _, test := range []struct {
-		name            string
-		approved, based bool
-		admins, status  int
-	}{
-		{"approved", true, true, 1, 204},
-		{"pending", false, true, 1, 409},
-		{"github", true, false, 1, 409},
-		{"no_admin", true, true, 0, 409},
-	} {
-		t.Run(test.name, func(t *testing.T) {
-			t.Parallel()
-
-			handler, store := managementHTTP()
-
-			err := identitytest.SeedOrganizationInvitation(
-				store,
-				token,
-				identitytest.OrganizationState{
-					Approved:        test.approved,
-					InvitationBased: test.based,
-					Administrators:  test.admins,
-				},
-			)
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			response := managementRequest(
-				t,
-				handler,
-				"POST",
-				"/invitations/accept",
-				`{"token":"`+token+`"}`,
-				"visitor",
-			)
-			managementStatus(t, response, test.status)
-
-			if store.IsMember("lab", "invited") != (test.status == 204) {
-				t.Fatal("membership does not match acceptance")
-			}
-
-			if test.status != 204 && len(store.Users["invited"].ExternalIdentities()) != 0 {
-				t.Fatal("failed organization acceptance persisted a link")
-			}
-		})
-	}
 }
 
 func TestManagementHTTPInvalidRequests(t *testing.T) {

@@ -18,7 +18,7 @@ import { BorrowerHomePresentational } from "./BorrowerHomePresentational.tsx";
 import { borrowerHomeExpiry } from "./borrowerHomeExpiry.ts";
 import { borrowerHomeNextAction } from "./borrowerHomeNextAction.ts";
 
-type DoneKind = "none" | "created" | "published" | "failed";
+type DoneKind = "none" | "created" | "failed";
 
 interface HomeReads {
   readonly lending: UseQueryResult<Lending, Error>;
@@ -97,7 +97,7 @@ const doneFrom = (state: unknown): DoneKind => {
     return "none";
   }
   const value: unknown = state.done;
-  if (value === "created" || value === "published" || value === "failed") {
+  if (value === "created" || value === "failed") {
     return value;
   }
   return "none";

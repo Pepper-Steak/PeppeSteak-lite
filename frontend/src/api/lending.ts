@@ -44,7 +44,7 @@ interface BorrowerLending {
   readonly limits: LendingLimits;
   readonly id: string;
   readonly borrowerId: string;
-  readonly borrowerKind: "user" | "organization";
+  readonly borrowerKind: "user";
   readonly status: LendingStatus;
   readonly usage: LendingLimits;
   readonly name?: string | undefined;
@@ -85,7 +85,6 @@ interface LendingEndImpact {
   readonly id: string;
   readonly status: LendingStatus;
   readonly instances: readonly string[];
-  readonly publications: readonly string[];
 }
 
 const issueBorrowerInvitation = (
@@ -174,11 +173,6 @@ interface AdminLendingInstance {
   readonly power: BorrowerInstance["power"];
 }
 
-interface AdminLendingEndpoint {
-  readonly id: string;
-  readonly publicName: string;
-}
-
 const listAdminLendingInstances = (
   client: ApiClient,
   lendingId: string,
@@ -192,15 +186,6 @@ const listAdminLendingInstances = (
         power: observedState,
         sizeId,
       })),
-  );
-
-const listAdminLendingEndpoints = (
-  client: ApiClient,
-  lendingId: string,
-): Promise<ApiResult<readonly AdminLendingEndpoint[]>> =>
-  sendApiRequest(
-    () => requestLendingEndpoints(client, lendingId),
-    ({ items }) => items.map(({ id, publicName }) => ({ id, publicName })),
   );
 
 const lenderBorrowerApi = {
@@ -236,20 +221,6 @@ const listActions = (client: ApiClient): Promise<ApiResult<readonly LenderAction
         summary,
         target: target.name ?? target.id ?? target.type,
       })),
-  );
-
-const createOrganizationLending = (
-  organizationId: string,
-  { limits, expiresAt }: LendingTerms,
-): Promise<ApiResult<LendingSummary>> =>
-  sendApiRequest(
-    () =>
-      requestCreateLending(
-        browserApiClient,
-        { id: organizationId, kind: "organization" },
-        { expiresAt, limits },
-      ),
-    toLending,
   );
 
 const endLending = (lendingId: string, key: string): Promise<ApiResult<Operation>> =>
@@ -296,18 +267,6 @@ const requestLendingInstances = (
     params: { path: { lendingId } },
   });
 
-const requestLendingEndpoints = (
-  client: ApiClient,
-  lendingId: string,
-): Promise<
-  ApiResponse<
-    paths["/admin/lendings/{lendingId}/endpoints"]["get"]["responses"][200]["content"]["application/json"]
-  >
-> =>
-  client.request("get", "/admin/lendings/{lendingId}/endpoints", {
-    params: { path: { lendingId } },
-  });
-
 const lendingKey = (owner: QueryOwner): QueryKey => ownerQueryKey("lending", owner, "home");
 const adminLendingsKey = ["lending", "admin-lendings"] as const;
 const adminLendingKey = (id: string): readonly [...typeof adminLendingsKey, "detail", string] => [
@@ -341,13 +300,6 @@ const adminLendingInstancesOptions = (
 ): ApiQueryOptions<readonly AdminLendingInstance[]> =>
   apiQueryOptions(adminLendingInstancesKey(id), () =>
     listAdminLendingInstances(browserApiClient, id),
-  );
-
-const adminLendingEndpointsOptions = (
-  id: string,
-): ApiQueryOptions<readonly AdminLendingEndpoint[]> =>
-  apiQueryOptions([...adminLendingKey(id), "endpoints"], () =>
-    listAdminLendingEndpoints(browserApiClient, id),
   );
 
 const requestCreateLending = (
@@ -387,12 +339,10 @@ export type {
 };
 
 export {
-  adminLendingEndpointsOptions,
   adminLendingInstancesOptions,
   adminLendingOptions,
   adminLendingsOptions,
   consoleReads,
-  createOrganizationLending,
   createPersonalLending,
   endLending,
   issueBorrowerInvitation,

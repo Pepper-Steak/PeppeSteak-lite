@@ -8,21 +8,11 @@ const nearestDeadlines = (items: readonly LendingDeadline[]): readonly LendingDe
     .filter(({ status }) => status !== "terminated")
     .toSorted((a, b) => Date.parse(a.expiresAt) - Date.parse(b.expiresAt));
 
-interface BorrowerRef {
-  readonly id: string;
-  readonly kind: BorrowerLending["borrowerKind"];
-}
-
-const unknownBorrower = ({ id, kind }: BorrowerRef): string => {
-  if (kind === "organization") {
-    return `組織（表示名不明、ID: ${id}）`;
-  }
-  return `利用者（表示名不明、ID: ${id}）`;
-};
+const unknownBorrower = (id: string): string => `利用者（表示名不明、ID: ${id}）`;
 
 const toDeadlines = (lendings: readonly BorrowerLending[]): readonly LendingDeadline[] =>
-  lendings.map(({ borrowerId, borrowerKind, expiresAt, id, name, status }) => ({
-    borrower: name ?? unknownBorrower({ id: borrowerId, kind: borrowerKind }),
+  lendings.map(({ borrowerId, expiresAt, id, name, status }) => ({
+    borrower: name ?? unknownBorrower(borrowerId),
     expiresAt,
     id,
     status,

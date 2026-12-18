@@ -14,7 +14,7 @@ describe("action ranking", () => {
     const recent = "2026-12-02T00:00:00Z";
     const earlier = "2026-12-01T00:00:00Z";
     const notices = [
-      sample("warning", "github_org_link_lost", recent),
+      sample("warning", "secret_expiring", recent),
       sample("old", "compute_host_unreachable", earlier),
       sample("new", "compute_host_unreachable", recent),
     ];
@@ -23,7 +23,7 @@ describe("action ranking", () => {
     ).toStrictEqual([
       ["new", "hosts", true],
       ["old", "hosts", true],
-      ["warning", "organizations", false],
+      ["warning", "none", false],
     ]);
   });
 

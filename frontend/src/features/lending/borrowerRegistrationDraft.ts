@@ -4,7 +4,6 @@ export interface BorrowerLoanDraft {
   readonly expiresAt: string;
   readonly instanceCount: string;
   readonly memoryMiB: string;
-  readonly publicNameCount: string;
   readonly storageGiB: string;
 }
 
@@ -19,19 +18,17 @@ export interface BorrowerRegistrationDraftStore {
   readonly clear: (viewerId: string) => void;
 }
 
-/** 構造型に余計なデータがあっても、保存対象はこの6欄だけに絞る。 */
+/** 構造型に余計なデータがあっても、保存対象はこの5欄だけに絞る。 */
 export const borrowerLoanDraftTerms = ({
   cpuCores,
   expiresAt,
   instanceCount,
   memoryMiB,
-  publicNameCount,
   storageGiB,
 }: BorrowerLoanDraft): BorrowerLoanDraft => ({
   cpuCores,
   expiresAt,
   instanceCount,
   memoryMiB,
-  publicNameCount,
   storageGiB,
 });

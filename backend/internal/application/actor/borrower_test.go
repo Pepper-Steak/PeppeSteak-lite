@@ -18,18 +18,8 @@ func TestBorrowerReference(t *testing.T) {
 		wantIs   bool
 	}{
 		{"user", actor.BorrowerReference{UserID: "alice"}, "alice", actor.BorrowerKindUser, "alice", true},
-		{
-			"organization",
-			actor.BorrowerReference{OrganizationID: "team"},
-			"team", actor.BorrowerKindOrganization, "team", true,
-		},
 		{"other id", actor.BorrowerReference{UserID: "alice"}, "alice", actor.BorrowerKindUser, "bob", false},
 		{"empty", actor.BorrowerReference{}, "", actor.BorrowerKindUser, "", false},
-		{
-			"both set",
-			actor.BorrowerReference{UserID: "alice", OrganizationID: "team"},
-			"team", actor.BorrowerKindOrganization, "team", false,
-		},
 	} {
 		t.Run(testCase.name, func(t *testing.T) {
 			t.Parallel()

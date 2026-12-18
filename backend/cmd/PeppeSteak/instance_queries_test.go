@@ -18,9 +18,8 @@ import (
 )
 
 type queryFixture struct {
-	instances         []app.InstanceView
-	connections       map[string]domain.ConnectionDetails
-	membershipExpires time.Time
+	instances   []app.InstanceView
+	connections map[string]domain.ConnectionDetails
 }
 
 func (f *queryFixture) ListInstances(
@@ -62,17 +61,13 @@ func (f *queryFixture) ReadConnection(
 	return details, nil
 }
 
-func (f *queryFixture) ActingBorrower(
+func (*queryFixture) ActingBorrower(
 	_ context.Context,
 	userID, borrowerID string,
-	now time.Time,
+	_ time.Time,
 ) (appactor.BorrowerReference, error) {
 	if userID == borrowerID {
 		return appactor.BorrowerReference{UserID: userID}, nil
-	}
-
-	if borrowerID == "team" && userID == "alice" && now.Before(f.membershipExpires) {
-		return appactor.BorrowerReference{OrganizationID: borrowerID}, nil
 	}
 
 	return appactor.BorrowerReference{}, apperror.NotFound("borrower.not_found")
@@ -107,8 +102,8 @@ func instanceQueryClient(t *testing.T, now time.Time) *apiClient {
 				ActiveOperationID: "op-create",
 			},
 			{
-				ID:            "team-vm",
-				Borrower:      appactor.BorrowerReference{OrganizationID: "team"},
+				ID:            "carol-vm",
+				Borrower:      appactor.BorrowerReference{UserID: "carol"},
 				Lifecycle:     "ready",
 				DesiredState:  "running",
 				ObservedState: "stopped",
@@ -117,7 +112,7 @@ func instanceQueryClient(t *testing.T, now time.Time) *apiClient {
 			},
 			{
 				ID:            "pending-key",
-				Borrower:      appactor.BorrowerReference{OrganizationID: "team"},
+				Borrower:      appactor.BorrowerReference{UserID: "carol"},
 				Lifecycle:     "awaiting_first_boot",
 				DesiredState:  "running",
 				ObservedState: "running",
@@ -126,10 +121,9 @@ func instanceQueryClient(t *testing.T, now time.Time) *apiClient {
 		},
 		connections: map[string]domain.ConnectionDetails{
 			"personal":    {},
-			"team-vm":     details,
+			"carol-vm":    details,
 			"pending-key": unknown,
 		},
-		membershipExpires: time.Date(2026, time.January, 2, 0, 0, 0, 0, time.UTC),
 	}
 	queries := app.NewInstanceQueries(
 		fixture,
@@ -155,7 +149,7 @@ func TestInstanceQueryViews(t *testing.T) {
 		count                    int
 	}{
 		{"personal", "alice", "alice", "personal", 1},
-		{"organization", "alice", "team", "team-vm", 2},
+		{"another borrower", "carol", "carol", "carol-vm", 2},
 		{"empty borrower", "empty", "empty", "", 0},
 	} {
 		t.Run(testCase.name, func(t *testing.T) {
@@ -182,7 +176,7 @@ func TestInstanceQueryViews(t *testing.T) {
 		})
 	}
 
-	res := api.as("alice", http.MethodGet, "/instances/team-vm", nil)
+	res := api.as("carol", http.MethodGet, "/instances/carol-vm", nil)
 	requireStatus(t, res, http.StatusOK)
 
 	var instance openapi.Instance
@@ -195,7 +189,7 @@ func TestInstanceQueryViews(t *testing.T) {
 	}
 
 	if instance.ObservedAt == nil || !instance.ObservedAt.Equal(now) ||
-		instance.Borrower.Kind != openapi.BorrowerKindOrganization {
+		instance.Borrower.Kind != openapi.BorrowerKindUser {
 		t.Fatalf("wrong observation time or borrower: %s", res.body)
 	}
 }
@@ -207,18 +201,24 @@ func TestInstanceConnectionViews(t *testing.T) {
 
 	for _, testCase := range []struct {
 		name        string
+		actor       string
 		id          string
 		status      openapi.ConnectionStatus
 		fingerprint string
 	}{
-		{"personal instance", "personal", openapi.ConnectionStatusPreparing, ""},
-		{"organization instance", "team-vm", openapi.ConnectionStatusReady, "SHA256:instance"},
-		{"missing key", "pending-key", openapi.ConnectionStatusHostKeyUnknown, ""},
+		{"preparing", "alice", "personal", openapi.ConnectionStatusPreparing, ""},
+		{"ready", "carol", "carol-vm", openapi.ConnectionStatusReady, "SHA256:instance"},
+		{"missing key", "carol", "pending-key", openapi.ConnectionStatusHostKeyUnknown, ""},
 	} {
 		t.Run(testCase.name, func(t *testing.T) {
 			t.Parallel()
 
-			res := api.as("alice", http.MethodGet, "/instances/"+testCase.id+"/connection", nil)
+			res := api.as(
+				testCase.actor,
+				http.MethodGet,
+				"/instances/"+testCase.id+"/connection",
+				nil,
+			)
 			requireStatus(t, res, http.StatusOK)
 
 			var snapshot openapi.Connection
@@ -243,7 +243,7 @@ func TestInstanceQueryAccess(t *testing.T) {
 	api := instanceQueryClient(t, time.Date(2026, time.January, 2, 0, 0, 0, 0, time.UTC))
 	requireProblem(
 		t,
-		api.as("alice", http.MethodGet, "/borrowers/team/instances", nil),
+		api.as("alice", http.MethodGet, "/borrowers/carol/instances", nil),
 		404,
 		"borrower.not_found",
 	)
@@ -260,10 +260,10 @@ func TestInstanceQueryAccess(t *testing.T) {
 		suffix string
 	}{
 		{name: "other borrower's instance", id: "other"},
-		{name: "organization instance", id: "team-vm"},
+		{name: "carol's instance", id: "carol-vm"},
 		{name: "missing instance", id: "absent"},
 		{name: "other borrower's connection", id: "other", suffix: "/connection"},
-		{name: "organization connection", id: "team-vm", suffix: "/connection"},
+		{name: "carol's connection", id: "carol-vm", suffix: "/connection"},
 		{name: "missing connection", id: "absent", suffix: "/connection"},
 	} {
 		t.Run(testCase.name, func(t *testing.T) {

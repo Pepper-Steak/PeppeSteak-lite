@@ -81,8 +81,6 @@ func (s *ManagementService) CreateUser(
 				return err
 			}
 
-			user = user.WithPersonalInvitation()
-
 			err = tx.AddUser(ctx, user)
 			if err != nil {
 				return err
@@ -101,7 +99,7 @@ func (s *ManagementService) CreateUser(
 	return view, invite, nil
 }
 
-// InviteUser issues a personal invitation for an existing user. Organization issuance belongs to organization APIs.
+// InviteUser issues a personal invitation for an existing user.
 func (s *ManagementService) InviteUser(
 	ctx context.Context,
 	caller Principal,

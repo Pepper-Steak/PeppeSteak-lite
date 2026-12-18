@@ -24,11 +24,9 @@ type (
 	Resources = lending.Capacity
 	// Host is a registered placement candidate.
 	Host = lending.PlacementHost
-	// Scope identifies a borrower and active members at acceptance time.
+	// Scope identifies the borrower at acceptance time.
 	Scope struct {
 		Borrower processmanager.BorrowerData
-		// Members contains only current members of an approved organization at the transaction time.
-		Members []string
 	}
 )
 

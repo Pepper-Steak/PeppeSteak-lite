@@ -12,14 +12,14 @@ const copy = {
   inviteAccepted: "招待を受け入れました。",
   keysLink: "接続の鍵を登録",
   loading: "準備状況を確認しています。",
-  openWeb: "Web で公開",
+  openVms: "VM に接続",
   secondStep: "VM を作成",
   step1: "1. 接続の鍵を登録",
   step2: "2. VM を作成",
-  step3: "3. Web で公開",
+  step3: "3. VM に接続",
   stepLabel: "利用開始までの手順",
   stepTitle: "利用開始までの3ステップ",
-  thirdStep: "Web で公開",
+  thirdStep: "VM に接続",
   vmLink: "VM を作成",
 } as const;
 
@@ -114,10 +114,10 @@ const StepLinks = (props: ReadyProps): ReactElement => (
     <Section title={copy.step3}>
       <Card>
         <ButtonLink
-          to="/borrower/publications"
+          to="/borrower/vms"
           variant={stepLinkVariant(props.hasKeys && props.hasInstance)}
         >
-          {copy.openWeb}
+          {copy.openVms}
         </ButtonLink>
       </Card>
     </Section>

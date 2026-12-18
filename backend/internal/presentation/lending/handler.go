@@ -212,10 +212,9 @@ func (h *Handler) change(
 // fromQuota は API の上限を application の資源量に変換する。
 func fromQuota(quota *openapi.Quota) app.ResourcesData {
 	return app.ResourcesData{
-		CPUCores:        quota.CpuCores,
-		MemoryMiB:       quota.MemoryMiB,
-		StorageGiB:      quota.StorageGiB,
-		InstanceCount:   quota.InstanceCount,
-		PublicNameCount: quota.PublicNameCount,
+		CPUCores:      quota.CpuCores,
+		MemoryMiB:     quota.MemoryMiB,
+		StorageGiB:    quota.StorageGiB,
+		InstanceCount: quota.InstanceCount,
 	}
 }

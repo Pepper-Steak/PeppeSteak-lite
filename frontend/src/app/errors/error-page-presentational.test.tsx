@@ -5,7 +5,6 @@ import { describe, expect, it } from "vitest";
 import { ErrorPagePresentational } from "./ErrorPagePresentational.tsx";
 
 const lenderContact = "貸し手に相談";
-const organizationAdminContact = "組織の管理者に相談";
 const ownerSwitch = "「持ち主」を切り替える";
 
 // ButtonLink は Router の中でしか描けないため、プレゼンテーショナル部品を Router で包むだけにする。
@@ -32,19 +31,11 @@ describe("403 のエラー画面の表示", () => {
   it("kind: forbidden の相談先は、貸し手のときは貸し手を案内する", () => {
     renderInRouter(<ErrorPagePresentational contact="lender" homeTo="/" kind="forbidden" />);
     expect(mainText()).toContain(lenderContact);
-    expect(mainText()).not.toContain(organizationAdminContact);
-  });
-
-  it("kind: forbidden の相談先は、組織の管理者のときは組織の管理者を案内する", () => {
-    renderInRouter(<ErrorPagePresentational contact="orgAdmin" homeTo="/" kind="forbidden" />);
-    expect(mainText()).toContain(organizationAdminContact);
-    expect(mainText()).not.toContain(lenderContact);
   });
 
   it("kind: forbidden の相談先が none のときは、相談先を案内しない", () => {
     renderInRouter(<ErrorPagePresentational contact="none" homeTo="/lender" kind="forbidden" />);
     expect(mainText()).not.toContain(lenderContact);
-    expect(mainText()).not.toContain(organizationAdminContact);
     expect(screen.getByRole("link", { name: "ホームへ" }).getAttribute("href")).toBe("/lender");
   });
 });

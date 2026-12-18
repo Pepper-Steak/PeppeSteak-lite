@@ -12,12 +12,12 @@ import (
 func newLending(t *testing.T, status lending.Status) lending.Lending {
 	t.Helper()
 
-	borrower, err := lending.NewBorrower("alice", "")
+	borrower, err := lending.NewBorrower("alice")
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	limits, err := lending.NewResources(2, 2048, 20, 2, 1)
+	limits, err := lending.NewResources(2, 2048, 20, 2)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -41,26 +41,23 @@ func TestBorrower(t *testing.T) {
 	t.Parallel()
 
 	for _, test := range []struct {
-		name         string
-		user         lending.UserID
-		organization lending.OrganizationID
-		valid        bool
+		name  string
+		user  lending.UserID
+		valid bool
 	}{
 		{name: "user", user: "alice", valid: true},
-		{name: "organization", organization: "lab", valid: true},
-		{name: "neither"},
-		{name: "both", user: "alice", organization: "lab"},
+		{name: "empty"},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			t.Parallel()
 
-			borrower, err := lending.NewBorrower(test.user, test.organization)
+			borrower, err := lending.NewBorrower(test.user)
 			if (err == nil) != test.valid {
 				t.Fatalf("borrower = %+v, err = %v", borrower, err)
 			}
 
 			if test.valid &&
-				(borrower.UserID() != test.user || borrower.OrganizationID() != test.organization || borrower.ID() == "") {
+				(borrower.UserID() != test.user || borrower.ID() != string(test.user)) {
 				t.Fatalf("reference changed: %+v", borrower)
 			}
 		})
@@ -178,17 +175,12 @@ func TestNewAndRestore(t *testing.T) {
 func TestIsOpenFor(t *testing.T) {
 	t.Parallel()
 
-	user, err := lending.NewBorrower("alice", "")
+	user, err := lending.NewBorrower("alice")
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	otherUser, err := lending.NewBorrower("bob", "")
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	organization, err := lending.NewBorrower("", "alice")
+	otherUser, err := lending.NewBorrower("bob")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -206,7 +198,6 @@ func TestIsOpenFor(t *testing.T) {
 		{name: "terminated", status: lending.Terminated, borrower: user},
 		{name: "expired", status: lending.Active, borrower: user, expired: true, want: true},
 		{name: "different user", status: lending.Active, borrower: otherUser},
-		{name: "same id different borrower kind", status: lending.Active, borrower: organization},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			t.Parallel()
@@ -343,11 +334,11 @@ func TestResourceLimits(t *testing.T) {
 	t.Parallel()
 
 	loan := newLending(t, lending.Active)
-	for index := range 5 {
+	for index := range 4 {
 		t.Run(strconv.Itoa(index), func(t *testing.T) {
 			t.Parallel()
 
-			values := []int{2, 2048, 20, 2, 1}
+			values := []int{2, 2048, 20, 2}
 			values[index]++
 
 			usage, err := lending.NewResources(
@@ -355,7 +346,6 @@ func TestResourceLimits(t *testing.T) {
 				values[1],
 				values[2],
 				values[3],
-				values[4],
 			)
 			if err != nil {
 				t.Fatal(err)
@@ -367,7 +357,7 @@ func TestResourceLimits(t *testing.T) {
 
 			values[index] = -1
 
-			_, err = lending.NewResources(values[0], values[1], values[2], values[3], values[4])
+			_, err = lending.NewResources(values[0], values[1], values[2], values[3])
 			if !errors.Is(err, lending.ErrInvalidResources) {
 				t.Fatalf("negative resources = %v", err)
 			}
@@ -379,7 +369,6 @@ func TestResourceLimits(t *testing.T) {
 				values[1],
 				values[2],
 				values[3],
-				values[4],
 			)
 			if err != nil {
 				t.Fatal(err)
@@ -392,7 +381,7 @@ func TestResourceLimits(t *testing.T) {
 				limits,
 				loan.ExpiresAt().Add(-time.Hour),
 			)
-			if (err == nil) != (index == 4) {
+			if err == nil {
 				t.Fatalf("zero quota field %d = %v", index, err)
 			}
 		})
@@ -509,10 +498,10 @@ func TestChangeExpiry(t *testing.T) {
 func TestChangeLimits(t *testing.T) {
 	t.Parallel()
 
-	resources := func(cpu, memory, storage, instances, names int) lending.Resources {
+	resources := func(cpu, memory, storage, instances int) lending.Resources {
 		t.Helper()
 
-		result, err := lending.NewResources(cpu, memory, storage, instances, names)
+		result, err := lending.NewResources(cpu, memory, storage, instances)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -520,9 +509,8 @@ func TestChangeLimits(t *testing.T) {
 		return result
 	}
 
-	// 現在の上限は (2, 2048, 20, 2, 1)。
-	newLimits := resources(4, 4096, 40, 4, 2)
-	zeroNames := resources(2, 2048, 20, 2, 0)
+	// 現在の上限は (2, 2048, 20, 2)。
+	newLimits := resources(4, 4096, 40, 4)
 
 	for _, test := range []struct {
 		name   string
@@ -531,77 +519,69 @@ func TestChangeLimits(t *testing.T) {
 		usage  lending.Resources
 		want   error
 	}{
-		{name: "active", status: lending.Active, limits: newLimits, usage: resources(1, 1, 1, 1, 1)},
-		{name: "paused", status: lending.Paused, limits: newLimits, usage: resources(1, 1, 1, 1, 1)},
-		{name: "public names may be zero", status: lending.Active, limits: zeroNames, usage: resources(0, 0, 0, 0, 0)},
+		{name: "active", status: lending.Active, limits: newLimits, usage: resources(1, 1, 1, 1)},
+		{name: "paused", status: lending.Paused, limits: newLimits, usage: resources(1, 1, 1, 1)},
 		{name: "equal to usage", status: lending.Active, limits: newLimits, usage: newLimits},
 		{
 			name:   "shrink above usage",
 			status: lending.Active,
-			limits: resources(1, 1024, 10, 1, 0),
-			usage:  resources(1, 1024, 10, 1, 0),
+			limits: resources(1, 1024, 10, 1),
+			usage:  resources(1, 1024, 10, 1),
 		},
 		{
 			name:   "terminating",
 			status: lending.Terminating,
 			limits: newLimits,
-			usage:  resources(0, 0, 0, 0, 0),
+			usage:  resources(0, 0, 0, 0),
 			want:   lending.ErrNotModifiable,
 		},
 		{
 			name:   "terminated",
 			status: lending.Terminated,
 			limits: newLimits,
-			usage:  resources(0, 0, 0, 0, 0),
+			usage:  resources(0, 0, 0, 0),
 			want:   lending.ErrNotModifiable,
 		},
 		{
 			name:   "cpu below usage",
 			status: lending.Active,
 			limits: newLimits,
-			usage:  resources(5, 1, 1, 1, 1),
+			usage:  resources(5, 1, 1, 1),
 			want:   lending.ErrLimitsBelowUsage,
 		},
 		{
 			name:   "memory below usage",
 			status: lending.Active,
 			limits: newLimits,
-			usage:  resources(1, 4097, 1, 1, 1),
+			usage:  resources(1, 4097, 1, 1),
 			want:   lending.ErrLimitsBelowUsage,
 		},
 		{
 			name:   "storage below usage",
 			status: lending.Paused,
 			limits: newLimits,
-			usage:  resources(1, 1, 41, 1, 1),
+			usage:  resources(1, 1, 41, 1),
 			want:   lending.ErrLimitsBelowUsage,
 		},
 		{
 			name:   "instances below usage",
 			status: lending.Active,
 			limits: newLimits,
-			usage:  resources(1, 1, 1, 5, 1),
-			want:   lending.ErrLimitsBelowUsage,
-		},
-		{
-			name:   "public names below usage",
-			status: lending.Active,
-			limits: newLimits,
-			usage:  resources(1, 1, 1, 1, 3),
+			usage:  resources(1, 1, 1, 5),
 			want:   lending.ErrLimitsBelowUsage,
 		},
 		{
 			name:   "invalid cpu",
 			status: lending.Active,
-			limits: resources(0, 1, 1, 1, 0),
-			usage:  resources(0, 0, 0, 0, 0),
+			limits: resources(0, 1, 1, 1),
+			usage:  resources(0, 0, 0, 0),
 			want:   lending.ErrInvalidResources,
 		},
 		{
 			name:   "zero value quota",
 			status: lending.Active,
 			limits: lending.Resources{},
-			usage:  resources(0, 0, 0, 0, 0),
+			usage:  resources(0, 0, 0, 0),
 			want:   lending.ErrInvalidResources,
 		},
 	} {
