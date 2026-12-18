@@ -1,6 +1,6 @@
 ---
 
-## status: adopted
+## status: replaced
 
 # 組織の API の範囲と置き場所
 
@@ -38,7 +38,7 @@
 
 ## 状態
 
-採用
+置換済み。後継: [2026-12-18-minimal-single-desktop](2026-12-18-minimal-single-desktop.md)
 
 ## 検討した案
 
