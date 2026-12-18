@@ -53,14 +53,10 @@ func TestActionThresholds(t *testing.T) {
 	}
 }
 
-func TestOrganizationAndOperationRecovery(t *testing.T) {
+func TestOperationRecovery(t *testing.T) {
 	t.Parallel()
 
 	now := time.Unix(1000, 0).UTC()
-	adminMissing := &domain.AdministratorObservation{Present: false, CheckedAt: now}
-	adminPresent := &domain.AdministratorObservation{Present: true, CheckedAt: now}
-	syncFailed := &domain.GitHubObservation{State: "failed", DetectedAt: now}
-	lost := &domain.GitHubObservation{State: "link_lost", DetectedAt: now}
 	snapshot := domain.Snapshot{
 		Operations: []domain.Operation{
 			{ID: "failed", Status: "failed", StoppedAt: now},
@@ -69,47 +65,6 @@ func TestOrganizationAndOperationRecovery(t *testing.T) {
 			{ID: "running", Status: "running"},
 			{ID: "done", Status: "succeeded"},
 			{ID: "canceled", Status: "canceled"},
-		},
-		Organizations: []domain.Organization{
-			{
-				Target:    domain.Reference{ID: "invite"},
-				Kind:      "invitation",
-				Status:    "pending",
-				AppliedAt: now,
-			},
-			{
-				Target: domain.Reference{ID: "missing"},
-				Kind:   "invitation",
-				Status: "approved",
-				Admins: adminMissing,
-			},
-			{
-				Target: domain.Reference{ID: "active"},
-				Kind:   "invitation",
-				Status: "approved",
-				Admins: adminPresent,
-			},
-			{
-				Target: domain.Reference{ID: "failed"},
-				Kind:   "github_org",
-				Status: "approved",
-				Admins: adminMissing,
-				GitHub: syncFailed,
-			},
-			{
-				Target: domain.Reference{ID: "lost"},
-				Kind:   "github_org",
-				Status: "approved",
-				GitHub: lost,
-			},
-			{
-				Target: domain.Reference{ID: "unobserved"},
-				Kind:   "github_org",
-				Status: "approved",
-				Admins: adminMissing,
-			},
-			{Target: domain.Reference{ID: "withdrawn"}, Kind: "invitation", Status: "withdrawn"},
-			{Target: domain.Reference{ID: "rejected"}, Kind: "invitation", Status: "rejected"},
 		},
 		Observations: []domain.Observation{
 			{
@@ -122,16 +77,10 @@ func TestOrganizationAndOperationRecovery(t *testing.T) {
 
 	assertItems(t, &snapshot, now, []string{
 		"operation_retry_limit_reached:failed", "operation_waiting_for_input:waiting",
-		"organization_application_pending:invite", "organization_without_admin:missing",
-		"github_org_sync_failed:failed", "github_org_link_lost:lost",
 	})
 
 	snapshot.Operations[0].Status = "running"
 	snapshot.Operations[1].Status = "succeeded"
-	snapshot.Organizations[0].Status = "approved"
-	snapshot.Organizations[0].Admins = adminPresent
-	snapshot.Organizations[1].Admins = adminPresent
-	syncFailed.State, lost.State = "synced", "synced"
 
 	assertItems(t, &snapshot, now.Add(time.Hour), nil)
 }

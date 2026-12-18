@@ -58,8 +58,7 @@ func (inventory operationInventory) ListOperations(
 }
 
 type operationAccess struct {
-	membershipUntil time.Time
-	err             error
+	err error
 }
 
 func (access operationAccess) IsLender(_ context.Context, caller appactor.Principal) (bool, error) {
@@ -69,7 +68,7 @@ func (access operationAccess) IsLender(_ context.Context, caller appactor.Princi
 func (access operationAccess) ActingBorrower(
 	_ context.Context,
 	userID, borrowerID string,
-	now time.Time,
+	_ time.Time,
 ) (appactor.BorrowerReference, error) {
 	if access.err != nil {
 		return appactor.BorrowerReference{}, access.err
@@ -77,10 +76,6 @@ func (access operationAccess) ActingBorrower(
 
 	if userID == borrowerID {
 		return appactor.BorrowerReference{UserID: userID}, nil
-	}
-
-	if userID == "alice" && borrowerID == "team" && now.Before(access.membershipUntil) {
-		return appactor.BorrowerReference{OrganizationID: borrowerID}, nil
 	}
 
 	return appactor.BorrowerReference{}, apperror.NotFound("borrower.not_found")
@@ -299,13 +294,10 @@ func TestOperationHistoryAuthorization(t *testing.T) {
 	t.Parallel()
 
 	now := time.Unix(1000, 0).UTC()
-	organization := app.BorrowerData{Kind: appactor.BorrowerKindOrganization, ID: "team"}
-	team := operationHistory(organization, now)[0]
-	collision := team
-	collision.ID = "same-text"
-	collision.Borrower.ID = "alice"
-	store := operationInventory{records: []app.OperationView{team, collision}}
-	api := newOperationAPI(t, store, operationAccess{membershipUntil: now.Add(time.Minute)}, now)
+	alice := app.BorrowerData{Kind: appactor.BorrowerKindUser, ID: "alice"}
+	running := operationHistory(alice, now)[0]
+	store := operationInventory{records: []app.OperationView{running}}
+	api := newOperationAPI(t, store, operationAccess{}, now)
 
 	for _, user := range []string{"alice", "owner"} {
 		t.Run(user, func(t *testing.T) {
@@ -313,31 +305,25 @@ func TestOperationHistoryAuthorization(t *testing.T) {
 			assertOperationProgress(
 				t,
 				api.as(user, http.MethodGet, "/operations/running", nil),
-				&team,
+				&running,
 			)
 		})
 	}
 
-	list := api.as("alice", http.MethodGet, "/borrowers/team/operations", nil)
+	list := api.as("alice", http.MethodGet, "/borrowers/alice/operations", nil)
 	if list.status != http.StatusOK || !strings.Contains(string(list.body), `"id":"running"`) {
-		t.Fatalf("organization list = %d %s", list.status, list.body)
-	}
-
-	empty := api.as("alice", http.MethodGet, "/borrowers/alice/operations", nil)
-	if empty.status != http.StatusOK || strings.TrimSpace(string(empty.body)) != `{"items":[]}` {
-		t.Fatalf("list for personal scope = %d %s", empty.status, empty.body)
+		t.Fatalf("borrower list = %d %s", list.status, list.body)
 	}
 
 	for _, testCase := range []struct {
 		name, user, path, code string
 		status                 int
 	}{
-		{"unauthenticated borrower list", "", "/borrowers/team/operations", "auth.unauthenticated", 401},
+		{"unauthenticated borrower list", "", "/borrowers/alice/operations", "auth.unauthenticated", 401},
 		{"unauthenticated running list", "", "/operations/running", "auth.unauthenticated", 401},
-		{"hidden team from bob", "bob", "/borrowers/team/operations", "borrower.not_found", 404},
-		{"hidden team from owner", "owner", "/borrowers/team/operations", "borrower.not_found", 404},
+		{"hidden list from bob", "bob", "/borrowers/alice/operations", "borrower.not_found", 404},
+		{"hidden list from owner", "owner", "/borrowers/alice/operations", "borrower.not_found", 404},
 		{"hidden operation from bob", "bob", "/operations/running", "operation.not_found", 404},
-		{"same text id", "alice", "/operations/same-text", "operation.not_found", 404},
 		{"missing operation", "owner", "/operations/missing", "operation.not_found", 404},
 	} {
 		t.Run(testCase.name, func(t *testing.T) {
@@ -347,24 +333,6 @@ func TestOperationHistoryAuthorization(t *testing.T) {
 				t,
 				api.as(testCase.user, http.MethodGet, testCase.path, nil),
 				testCase.status,
-				testCase.code,
-			)
-		})
-	}
-
-	expired := newOperationAPI(t, store, operationAccess{membershipUntil: now}, now)
-	for _, testCase := range []struct {
-		name, path, code string
-	}{
-		{"expired membership hides operation", "/operations/running", "operation.not_found"},
-		{"expired membership hides borrower", "/borrowers/team/operations", "borrower.not_found"},
-	} {
-		t.Run(testCase.name, func(t *testing.T) {
-			t.Parallel()
-			requireProblem(
-				t,
-				expired.as("alice", http.MethodGet, testCase.path, nil),
-				404,
 				testCase.code,
 			)
 		})

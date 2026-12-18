@@ -1,7 +1,7 @@
-type Context = "identity" | "lending" | "compute" | "publication" | "operation";
+type Context = "identity" | "lending" | "compute" | "operation";
 
 export interface QueryOwner {
-  readonly kind: "user" | "organization";
+  readonly kind: "user";
   readonly id: string;
 }
 

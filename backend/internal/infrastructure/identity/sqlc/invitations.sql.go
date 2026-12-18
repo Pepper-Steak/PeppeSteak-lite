@@ -11,24 +11,22 @@ import (
 )
 
 const addInvitation = `-- name: AddInvitation :exec
-INSERT INTO identity_invitations (id, user_id, organization_id, digest, expires_at, consumed)
-VALUES (?1, ?2, ?3, ?4, ?5, ?6)
+INSERT INTO identity_invitations (id, user_id, digest, expires_at, consumed)
+VALUES (?1, ?2, ?3, ?4, ?5)
 `
 
 type AddInvitationParams struct {
-	ID             string
-	UserID         string
-	OrganizationID string
-	Digest         string
-	ExpiresAt      time.Time
-	Consumed       bool
+	ID        string
+	UserID    string
+	Digest    string
+	ExpiresAt time.Time
+	Consumed  bool
 }
 
 func (q *Queries) AddInvitation(ctx context.Context, arg AddInvitationParams) error {
 	_, err := q.db.ExecContext(ctx, addInvitation,
 		arg.ID,
 		arg.UserID,
-		arg.OrganizationID,
 		arg.Digest,
 		arg.ExpiresAt,
 		arg.Consumed,
@@ -55,18 +53,8 @@ func (q *Queries) ConsumeInvitation(ctx context.Context, arg ConsumeInvitationPa
 	return result.RowsAffected()
 }
 
-const deleteUnusedOrganizationInvitations = `-- name: DeleteUnusedOrganizationInvitations :exec
-DELETE FROM identity_invitations
-WHERE organization_id = ?1 AND consumed = false
-`
-
-func (q *Queries) DeleteUnusedOrganizationInvitations(ctx context.Context, organizationID string) error {
-	_, err := q.db.ExecContext(ctx, deleteUnusedOrganizationInvitations, organizationID)
-	return err
-}
-
 const findInvitationByDigest = `-- name: FindInvitationByDigest :one
-SELECT id, user_id, organization_id, digest, expires_at, consumed
+SELECT id, user_id, digest, expires_at, consumed
 FROM identity_invitations
 WHERE digest = ?1
 `
@@ -77,45 +65,9 @@ func (q *Queries) FindInvitationByDigest(ctx context.Context, digest string) (Id
 	err := row.Scan(
 		&i.ID,
 		&i.UserID,
-		&i.OrganizationID,
 		&i.Digest,
 		&i.ExpiresAt,
 		&i.Consumed,
 	)
 	return i, err
-}
-
-const listUnusedOrganizationInvitationIDs = `-- name: ListUnusedOrganizationInvitationIDs :many
-SELECT id FROM identity_invitations
-WHERE organization_id = ?1 AND consumed = false
-  AND expires_at > ?2
-ORDER BY id
-`
-
-type ListUnusedOrganizationInvitationIDsParams struct {
-	OrganizationID string
-	Now            time.Time
-}
-
-func (q *Queries) ListUnusedOrganizationInvitationIDs(ctx context.Context, arg ListUnusedOrganizationInvitationIDsParams) ([]string, error) {
-	rows, err := q.db.QueryContext(ctx, listUnusedOrganizationInvitationIDs, arg.OrganizationID, arg.Now)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	items := []string{}
-	for rows.Next() {
-		var id string
-		if err := rows.Scan(&id); err != nil {
-			return nil, err
-		}
-		items = append(items, id)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
 }

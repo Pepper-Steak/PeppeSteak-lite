@@ -6,7 +6,7 @@ import type { Operation, PollingResult } from "../../operation/public.ts";
 import type { Progress } from "./lendingEndProps.ts";
 
 const requiredSteps = [
-  { label: "公開の停止", names: ["remove_routes", "delete_dns_records", "block_bastion"] },
+  { label: "接続の停止", names: ["block_bastion"] },
   { label: "VM の停止", names: ["power_off_instances"] },
   { label: "冷却", names: ["start_cooldown"] },
 ] as const;
@@ -18,17 +18,11 @@ const describeNames = (names: readonly string[]): string => {
   return names.join("、");
 };
 
-const confirmationFacts = ({
-  instances,
-  name,
-  publications,
-}: LendingEndImpact): readonly ConfirmFact[] => [
+const confirmationFacts = ({ instances, name }: LendingEndImpact): readonly ConfirmFact[] => [
   { detail: name, term: "借り手" },
   { detail: "新しい SSH 接続ができなくなります。", lost: true, term: "SSH 接続" },
-  { detail: describeNames(publications), lost: true, term: "停止する公開サービス" },
   { detail: describeNames(instances), lost: true, term: "停止する VM" },
   { detail: describeNames(instances), term: "残るディスク（VM 名）" },
-  { detail: describeNames(publications), term: "冷却期間に入る公開名" },
 ];
 
 const progressStep = (operation: Operation, names: readonly string[]): StepState => {

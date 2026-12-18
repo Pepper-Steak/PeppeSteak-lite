@@ -42,7 +42,7 @@ func TestStaleInvitationConsumptionRollsBackIdentity(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	invite, err := domain.NewInvitation("invite", user.ID(), "", "digest", now)
+	invite, err := domain.NewInvitation("invite", user.ID(), "digest", now)
 	if err != nil {
 		t.Fatal(err)
 	}

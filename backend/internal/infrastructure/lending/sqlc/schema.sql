@@ -9,7 +9,6 @@ CREATE TABLE lending_lendings (
 	memory_mib INTEGER NOT NULL CHECK (memory_mib > 0),
 	storage_gib INTEGER NOT NULL CHECK (storage_gib > 0),
 	instance_count INTEGER NOT NULL CHECK (instance_count > 0),
-	public_name_count INTEGER NOT NULL CHECK (public_name_count >= 0),
 	status TEXT NOT NULL CHECK (status IN ('active', 'paused', 'terminating', 'terminated')),
 	version INTEGER NOT NULL CHECK (version >= 1)
 );

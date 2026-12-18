@@ -139,10 +139,6 @@ type borrowerKey struct {
 }
 
 func borrowerKeyOf(borrower appactor.BorrowerReference) borrowerKey {
-	if borrower.OrganizationID != "" {
-		return borrowerKey{kind: appactor.BorrowerKindOrganization, id: borrower.OrganizationID}
-	}
-
 	return borrowerKey{kind: appactor.BorrowerKindUser, id: borrower.UserID}
 }
 
@@ -162,7 +158,7 @@ func restoreInstance(fields *instanceFields) (appcompute.InstanceView, error) {
 		LendingID:         fields.lendingID,
 		TemplateID:        fields.templateID,
 		SizeID:            fields.sizeID,
-		Borrower:          appactor.BorrowerReference{UserID: "", OrganizationID: ""},
+		Borrower:          appactor.BorrowerReference{UserID: ""},
 		Lifecycle:         fields.lifecycle,
 		DesiredState:      fields.desiredState,
 		ObservedState:     fields.observedState,
@@ -175,9 +171,7 @@ func restoreInstance(fields *instanceFields) (appcompute.InstanceView, error) {
 
 	switch fields.borrowerKind {
 	case appactor.BorrowerKindUser:
-		view.Borrower = appactor.BorrowerReference{UserID: fields.borrowerID, OrganizationID: ""}
-	case appactor.BorrowerKindOrganization:
-		view.Borrower = appactor.BorrowerReference{UserID: "", OrganizationID: fields.borrowerID}
+		view.Borrower = appactor.BorrowerReference{UserID: fields.borrowerID}
 	default:
 		return appcompute.InstanceView{}, fmt.Errorf(
 			"%w: %q",

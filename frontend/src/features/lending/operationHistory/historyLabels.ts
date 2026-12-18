@@ -17,9 +17,7 @@ const statusLabels = new Map<OperationStatus, StatusLabel>([
 ]);
 
 const kindLabels = new Map<OperationKind, string>([
-  ["create_endpoint", "公開を登録"],
   ["create_instance", "VM を作成"],
-  ["delete_endpoint", "公開を解除"],
   ["delete_instance", "VM を削除"],
   ["pause_lending", "貸出を一時停止"],
   ["resume_lending", "貸出を再開"],

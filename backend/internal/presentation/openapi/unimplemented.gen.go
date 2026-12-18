@@ -30,11 +30,6 @@ func (Unimplemented) AdminUpdateComputeHost(context.Context, AdminUpdateComputeH
 	return nil, ErrNotImplemented
 }
 
-// AdminListGitHubInstallations is not implemented yet.
-func (Unimplemented) AdminListGitHubInstallations(context.Context, AdminListGitHubInstallationsRequestObject) (AdminListGitHubInstallationsResponseObject, error) {
-	return nil, ErrNotImplemented
-}
-
 // AdminDeleteInstance is not implemented yet.
 func (Unimplemented) AdminDeleteInstance(context.Context, AdminDeleteInstanceRequestObject) (AdminDeleteInstanceResponseObject, error) {
 	return nil, ErrNotImplemented
@@ -60,11 +55,6 @@ func (Unimplemented) AdminUpdateLending(context.Context, AdminUpdateLendingReque
 	return nil, ErrNotImplemented
 }
 
-// AdminListLendingEndpoints is not implemented yet.
-func (Unimplemented) AdminListLendingEndpoints(context.Context, AdminListLendingEndpointsRequestObject) (AdminListLendingEndpointsResponseObject, error) {
-	return nil, ErrNotImplemented
-}
-
 // AdminListLendingInstances is not implemented yet.
 func (Unimplemented) AdminListLendingInstances(context.Context, AdminListLendingInstancesRequestObject) (AdminListLendingInstancesResponseObject, error) {
 	return nil, ErrNotImplemented
@@ -87,41 +77,6 @@ func (Unimplemented) AdminTerminateLending(context.Context, AdminTerminateLendin
 
 // AdminListOperations is not implemented yet.
 func (Unimplemented) AdminListOperations(context.Context, AdminListOperationsRequestObject) (AdminListOperationsResponseObject, error) {
-	return nil, ErrNotImplemented
-}
-
-// AdminListOrganizations is not implemented yet.
-func (Unimplemented) AdminListOrganizations(context.Context, AdminListOrganizationsRequestObject) (AdminListOrganizationsResponseObject, error) {
-	return nil, ErrNotImplemented
-}
-
-// AdminCreateGitHubOrganization is not implemented yet.
-func (Unimplemented) AdminCreateGitHubOrganization(context.Context, AdminCreateGitHubOrganizationRequestObject) (AdminCreateGitHubOrganizationResponseObject, error) {
-	return nil, ErrNotImplemented
-}
-
-// AdminUpdateOrganization is not implemented yet.
-func (Unimplemented) AdminUpdateOrganization(context.Context, AdminUpdateOrganizationRequestObject) (AdminUpdateOrganizationResponseObject, error) {
-	return nil, ErrNotImplemented
-}
-
-// AdminApproveOrganization is not implemented yet.
-func (Unimplemented) AdminApproveOrganization(context.Context, AdminApproveOrganizationRequestObject) (AdminApproveOrganizationResponseObject, error) {
-	return nil, ErrNotImplemented
-}
-
-// AdminPreviewGitHubConversion is not implemented yet.
-func (Unimplemented) AdminPreviewGitHubConversion(context.Context, AdminPreviewGitHubConversionRequestObject) (AdminPreviewGitHubConversionResponseObject, error) {
-	return nil, ErrNotImplemented
-}
-
-// AdminConvertOrganizationToGitHub is not implemented yet.
-func (Unimplemented) AdminConvertOrganizationToGitHub(context.Context, AdminConvertOrganizationToGitHubRequestObject) (AdminConvertOrganizationToGitHubResponseObject, error) {
-	return nil, ErrNotImplemented
-}
-
-// AdminRejectOrganization is not implemented yet.
-func (Unimplemented) AdminRejectOrganization(context.Context, AdminRejectOrganizationRequestObject) (AdminRejectOrganizationResponseObject, error) {
 	return nil, ErrNotImplemented
 }
 
@@ -165,16 +120,6 @@ func (Unimplemented) Logout(context.Context, LogoutRequestObject) (LogoutRespons
 	return nil, ErrNotImplemented
 }
 
-// ListEndpoints is not implemented yet.
-func (Unimplemented) ListEndpoints(context.Context, ListEndpointsRequestObject) (ListEndpointsResponseObject, error) {
-	return nil, ErrNotImplemented
-}
-
-// CreateEndpoint is not implemented yet.
-func (Unimplemented) CreateEndpoint(context.Context, CreateEndpointRequestObject) (CreateEndpointResponseObject, error) {
-	return nil, ErrNotImplemented
-}
-
 // ListInstances is not implemented yet.
 func (Unimplemented) ListInstances(context.Context, ListInstancesRequestObject) (ListInstancesResponseObject, error) {
 	return nil, ErrNotImplemented
@@ -195,11 +140,6 @@ func (Unimplemented) ListOperations(context.Context, ListOperationsRequestObject
 	return nil, ErrNotImplemented
 }
 
-// ListPublicNames is not implemented yet.
-func (Unimplemented) ListPublicNames(context.Context, ListPublicNamesRequestObject) (ListPublicNamesResponseObject, error) {
-	return nil, ErrNotImplemented
-}
-
 // ListSizes is not implemented yet.
 func (Unimplemented) ListSizes(context.Context, ListSizesRequestObject) (ListSizesResponseObject, error) {
 	return nil, ErrNotImplemented
@@ -207,16 +147,6 @@ func (Unimplemented) ListSizes(context.Context, ListSizesRequestObject) (ListSiz
 
 // ListTemplates is not implemented yet.
 func (Unimplemented) ListTemplates(context.Context, ListTemplatesRequestObject) (ListTemplatesResponseObject, error) {
-	return nil, ErrNotImplemented
-}
-
-// DeleteEndpoint is not implemented yet.
-func (Unimplemented) DeleteEndpoint(context.Context, DeleteEndpointRequestObject) (DeleteEndpointResponseObject, error) {
-	return nil, ErrNotImplemented
-}
-
-// GetEndpoint is not implemented yet.
-func (Unimplemented) GetEndpoint(context.Context, GetEndpointRequestObject) (GetEndpointResponseObject, error) {
 	return nil, ErrNotImplemented
 }
 
@@ -267,56 +197,6 @@ func (Unimplemented) GetOperation(context.Context, GetOperationRequestObject) (G
 
 // RetryOperation is not implemented yet.
 func (Unimplemented) RetryOperation(context.Context, RetryOperationRequestObject) (RetryOperationResponseObject, error) {
-	return nil, ErrNotImplemented
-}
-
-// ListOrganizations is not implemented yet.
-func (Unimplemented) ListOrganizations(context.Context, ListOrganizationsRequestObject) (ListOrganizationsResponseObject, error) {
-	return nil, ErrNotImplemented
-}
-
-// ApplyOrganization is not implemented yet.
-func (Unimplemented) ApplyOrganization(context.Context, ApplyOrganizationRequestObject) (ApplyOrganizationResponseObject, error) {
-	return nil, ErrNotImplemented
-}
-
-// WithdrawOrganizationApplication is not implemented yet.
-func (Unimplemented) WithdrawOrganizationApplication(context.Context, WithdrawOrganizationApplicationRequestObject) (WithdrawOrganizationApplicationResponseObject, error) {
-	return nil, ErrNotImplemented
-}
-
-// GetOrganization is not implemented yet.
-func (Unimplemented) GetOrganization(context.Context, GetOrganizationRequestObject) (GetOrganizationResponseObject, error) {
-	return nil, ErrNotImplemented
-}
-
-// LookupGitHubUser is not implemented yet.
-func (Unimplemented) LookupGitHubUser(context.Context, LookupGitHubUserRequestObject) (LookupGitHubUserResponseObject, error) {
-	return nil, ErrNotImplemented
-}
-
-// CreateOrganizationInvitation is not implemented yet.
-func (Unimplemented) CreateOrganizationInvitation(context.Context, CreateOrganizationInvitationRequestObject) (CreateOrganizationInvitationResponseObject, error) {
-	return nil, ErrNotImplemented
-}
-
-// ListOrganizationMembers is not implemented yet.
-func (Unimplemented) ListOrganizationMembers(context.Context, ListOrganizationMembersRequestObject) (ListOrganizationMembersResponseObject, error) {
-	return nil, ErrNotImplemented
-}
-
-// AddOrganizationMember is not implemented yet.
-func (Unimplemented) AddOrganizationMember(context.Context, AddOrganizationMemberRequestObject) (AddOrganizationMemberResponseObject, error) {
-	return nil, ErrNotImplemented
-}
-
-// RemoveOrganizationMember is not implemented yet.
-func (Unimplemented) RemoveOrganizationMember(context.Context, RemoveOrganizationMemberRequestObject) (RemoveOrganizationMemberResponseObject, error) {
-	return nil, ErrNotImplemented
-}
-
-// UpdateOrganizationMember is not implemented yet.
-func (Unimplemented) UpdateOrganizationMember(context.Context, UpdateOrganizationMemberRequestObject) (UpdateOrganizationMemberResponseObject, error) {
 	return nil, ErrNotImplemented
 }
 

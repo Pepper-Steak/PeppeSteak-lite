@@ -43,7 +43,6 @@ describe("借り手ホーム", () => {
 
   it.each([
     ["created", "VM の作成を受け付けました。"],
-    ["published", "Web 公開の操作が完了しました。"],
     ["failed", "操作が完了しませんでした。操作履歴を確認してください。"],
   ] as const)("完了状態 %s の通知を表示する", (done, message) => {
     renderScreen(readyHome({ done }));

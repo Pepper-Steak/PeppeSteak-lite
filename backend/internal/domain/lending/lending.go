@@ -71,7 +71,7 @@ func Restore(
 		return Lending{}, ErrInvalidLending
 	}
 
-	_, err := NewBorrower(borrower.UserID(), borrower.OrganizationID())
+	_, err := NewBorrower(borrower.UserID())
 	if err != nil {
 		return Lending{}, err
 	}

@@ -13,7 +13,6 @@ const terms = {
   cpuCores: 4,
   instanceCount: 2,
   memoryMiB: 2048,
-  publicNameCount: 1,
   storageGiB: 32,
 };
 const original: Lending = {
@@ -46,7 +45,6 @@ const relatedHandlers = (): readonly HttpHandler[] => [
       ],
     },
   }),
-  mockApiJson("get", "/admin/organizations", ok, { body: { items: [] } }),
   mockApiJson("get", "/admin/lendings/{lendingId}/instances", ok, { body: { items: [] } }),
 ];
 

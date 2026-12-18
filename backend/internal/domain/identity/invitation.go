@@ -10,9 +10,6 @@ const invitationLifetime = 72 * time.Hour
 // InvitationID identifies a single-use invitation.
 type InvitationID string
 
-// OrganizationID identifies the organization receiving an invited member.
-type OrganizationID string
-
 // Invitation errors are mapped by application to stable problem codes.
 var (
 	ErrInvitationNotFound       = errors.New("identity: invitation not found")
@@ -23,21 +20,19 @@ var (
 	ErrInvalidExternalIdentity  = errors.New("identity: invalid external identity")
 )
 
-// Invitation fixes a recipient and optionally an organization; only the token hash is stored.
+// Invitation fixes a recipient; only the token hash is stored.
 type Invitation struct {
-	id             InvitationID
-	userID         UserID
-	organizationID OrganizationID
-	digest         string
-	expiresAt      time.Time
-	consumed       bool
+	id        InvitationID
+	userID    UserID
+	digest    string
+	expiresAt time.Time
+	consumed  bool
 }
 
-// NewInvitation is shared with organization invitation issuance; an empty organization means a personal invitation.
+// NewInvitation issues an invitation that expires after the fixed lifetime.
 func NewInvitation(
 	id InvitationID,
 	userID UserID,
-	organizationID OrganizationID,
 	digest string,
 	now time.Time,
 ) (Invitation, error) {
@@ -48,7 +43,6 @@ func NewInvitation(
 	return RestoreInvitation(
 		id,
 		userID,
-		organizationID,
 		digest,
 		now.UTC().Add(invitationLifetime),
 		false,
@@ -59,7 +53,6 @@ func NewInvitation(
 func RestoreInvitation(
 	id InvitationID,
 	userID UserID,
-	organizationID OrganizationID,
 	digest string,
 	expiresAt time.Time,
 	consumed bool,
@@ -69,12 +62,11 @@ func RestoreInvitation(
 	}
 
 	return Invitation{
-		id:             id,
-		userID:         userID,
-		organizationID: organizationID,
-		digest:         digest,
-		expiresAt:      expiresAt.UTC(),
-		consumed:       consumed,
+		id:        id,
+		userID:    userID,
+		digest:    digest,
+		expiresAt: expiresAt.UTC(),
+		consumed:  consumed,
 	}, nil
 }
 
@@ -83,9 +75,6 @@ func (i Invitation) ID() InvitationID { return i.id }
 
 // UserID returns the fixed recipient.
 func (i Invitation) UserID() UserID { return i.userID }
-
-// OrganizationID returns the optional organization.
-func (i Invitation) OrganizationID() OrganizationID { return i.organizationID }
 
 // Digest returns the token hash.
 func (i Invitation) Digest() string { return i.digest }

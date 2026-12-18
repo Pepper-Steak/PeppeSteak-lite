@@ -49,8 +49,7 @@ func newHostFixture(t *testing.T) hostFixture {
 			"owner": "owner",
 			"alice": "borrower",
 		},
-		Borrowers:   map[string]appactor.BorrowerReference{},
-		Memberships: map[string][]lendingtest.Membership{},
+		Borrowers: map[string]appactor.BorrowerReference{},
 	}
 	clock := &lendingtest.Clock{Time: time.Date(2030, 1, 1, 0, 0, 0, 0, time.UTC)}
 	events := &auditCollector{}

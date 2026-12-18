@@ -24,8 +24,7 @@ describe("紹介画面", () => {
       "SSH 公開鍵を登録します。",
       "VM を作ります。",
       "SSH で接続します。",
-      "必要なら Web サービスを公開します。",
-      "期限が来ると、VM への接続や Web 公開が利用できなくなります。",
+      "期限が来ると、VM への接続が利用できなくなります。",
     ]);
     expect(
       within(screen.getByRole("region", { name: "利用料金" })).getByText(

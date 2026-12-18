@@ -13,7 +13,6 @@ const destinations = {
   history: { label: "処理履歴へ", to: "/lender/operations" },
   hosts: { label: "提供ホストへ", to: "/lender/hosts" },
   none: undefined,
-  organizations: { label: "組織へ", to: "/lender/organizations" },
 } as const;
 
 const requiresRedirect = (error: Error | null | undefined): error is ApiQueryError =>

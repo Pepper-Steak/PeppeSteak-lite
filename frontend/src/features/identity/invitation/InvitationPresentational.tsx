@@ -14,7 +14,6 @@ interface ActiveActions {
 
 type InvitationProps =
   | ({ readonly state: "personal" } & ActiveActions)
-  | ({ readonly state: "organization" } & ActiveActions)
   | { readonly state: "expired" }
   | { readonly state: "used"; readonly loginTo: string };
 
@@ -26,7 +25,6 @@ const github = "GitHub でログイン";
 
 const activeText = {
   personal: "個人宛ての招待です。ログインしてアカウントを紐付けます。",
-  organization: "組織への招待です。ログインして組織に参加します。",
 } as const;
 
 const InvitationBody = (props: InvitationProps): ReactElement => {
@@ -48,7 +46,6 @@ const InvitationBody = (props: InvitationProps): ReactElement => {
         </Stack>
       );
     case "personal":
-    case "organization":
       return (
         <Stack>
           <Text>{activeText[props.state]}</Text>

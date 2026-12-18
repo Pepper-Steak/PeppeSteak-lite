@@ -163,7 +163,7 @@ func (vmSessions) Authenticate(_ context.Context, token string) (appactor.Princi
 }
 
 const (
-	createPath = "/api/v1/borrowers/team/instances"
+	createPath = "/api/v1/borrowers/alice/instances"
 	createBody = `{"name":"demo","sizeId":"size","templateId":"linux"}`
 )
 
@@ -178,8 +178,7 @@ func newVMStore() *vmStore {
 	return &vmStore{
 		data: vmTx{
 			scope: app.Scope{
-				Borrower: appoperations.BorrowerData{Kind: "organization", ID: "team"},
-				Members:  []string{"alice", "bob"},
+				Borrower: appoperations.BorrowerData{Kind: "user", ID: "alice"},
 			},
 			lease: app.Lease{
 				ID:        "lease",

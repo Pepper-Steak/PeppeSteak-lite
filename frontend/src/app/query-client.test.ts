@@ -37,7 +37,6 @@ describe("取得の再試行", () => {
 
 const viewer: CurrentUser = {
   borrowers: [],
-  canCreateOrganization: false,
   displayName: "Alice",
   id: "alice",
   role: "borrower",

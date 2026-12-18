@@ -150,7 +150,7 @@
         "path": "^frontend/src/features/identity/"
       },
       "to": {
-        "path": "^frontend/src/features/(lending|compute|publication|operation)/",
+        "path": "^frontend/src/features/(lending|compute|operation)/",
         "pathNot": "^frontend/src/features/[^/]+/public\\.ts$"
       }
     },
@@ -162,7 +162,7 @@
         "path": "^frontend/src/features/lending/"
       },
       "to": {
-        "path": "^frontend/src/features/(identity|compute|publication|operation)/",
+        "path": "^frontend/src/features/(identity|compute|operation)/",
         "pathNot": "^frontend/src/features/[^/]+/public\\.ts$"
       }
     },
@@ -174,19 +174,7 @@
         "path": "^frontend/src/features/compute/"
       },
       "to": {
-        "path": "^frontend/src/features/(identity|lending|publication|operation)/",
-        "pathNot": "^frontend/src/features/[^/]+/public\\.ts$"
-      }
-    },
-    {
-      "name": "features-publication-uses-public-context-entries",
-      "severity": "error",
-      "comment": "他コンテキストの内部は直接読み込まず、公開 entry を使う。",
-      "from": {
-        "path": "^frontend/src/features/publication/"
-      },
-      "to": {
-        "path": "^frontend/src/features/(identity|lending|compute|operation)/",
+        "path": "^frontend/src/features/(identity|lending|operation)/",
         "pathNot": "^frontend/src/features/[^/]+/public\\.ts$"
       }
     },
@@ -198,7 +186,7 @@
         "path": "^frontend/src/features/operation/"
       },
       "to": {
-        "path": "^frontend/src/features/(identity|lending|compute|publication)/",
+        "path": "^frontend/src/features/(identity|lending|compute)/",
         "pathNot": "^frontend/src/features/[^/]+/public\\.ts$"
       }
     }

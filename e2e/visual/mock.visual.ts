@@ -7,17 +7,15 @@ const accepted = 202;
 it.describe("api モック", () => {
   it("共通 API だけでは対象画面を撮影済みにしない", () => {
     const scenario = {
-      screen: "借り手/Web で公開",
-      path: "borrower/publications",
+      screen: "借り手/VM",
+      path: "borrower/vms",
       role: "borrower" as const,
       states: { list: "normal" },
       overrides: { getMe: {} },
-      expectedOperations: ["listEndpoints", "listPublicNames"],
+      expectedOperations: ["listInstances"],
     };
     expect(hasScenarioCoverage(scenario, new Set(["getMe"]))).toBe(false);
-    expect(
-      hasScenarioCoverage(scenario, new Set(["getMe", "listEndpoints", "listPublicNames"])),
-    ).toBe(true);
+    expect(hasScenarioCoverage(scenario, new Set(["getMe", "listInstances"]))).toBe(true);
   });
   it("共通レスポンス参照から受付済み Operation を返す", async ({ page }) => {
     await mockApi(page, {});

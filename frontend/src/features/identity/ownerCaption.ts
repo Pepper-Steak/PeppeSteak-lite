@@ -1,11 +1,4 @@
 import type { BorrowerOwner } from "./ownerSelection.ts";
 
-export const ownerCaption = ({
-  kind,
-  displayName,
-}: Pick<BorrowerOwner, "kind" | "displayName">): string => {
-  if (kind === "user") {
-    return `個人（${displayName}）`;
-  }
-  return `${displayName}（組織）`;
-};
+export const ownerCaption = ({ displayName }: Pick<BorrowerOwner, "displayName">): string =>
+  `個人（${displayName}）`;

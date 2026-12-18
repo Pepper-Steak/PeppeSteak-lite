@@ -97,11 +97,10 @@ func (t *transaction) Add(ctx context.Context, lending domain.Lending) error {
 		MemoryMib: int64(
 			lending.Limits().MemoryMiB(),
 		),
-		StorageGib:      int64(lending.Limits().StorageGiB()),
-		InstanceCount:   int64(lending.Limits().InstanceCount()),
-		PublicNameCount: int64(lending.Limits().PublicNameCount()),
-		Status:          lending.Status().String(),
-		Version:         int64(lending.Version()),
+		StorageGib:    int64(lending.Limits().StorageGiB()),
+		InstanceCount: int64(lending.Limits().InstanceCount()),
+		Status:        lending.Status().String(),
+		Version:       int64(lending.Version()),
 	})
 	if err != nil {
 		if isConstraintError(err) {
@@ -125,9 +124,8 @@ func (t *transaction) Save(ctx context.Context, lending domain.Lending) error {
 		MemoryMib: int64(
 			lending.Limits().MemoryMiB(),
 		),
-		StorageGib:      int64(lending.Limits().StorageGiB()),
-		InstanceCount:   int64(lending.Limits().InstanceCount()),
-		PublicNameCount: int64(lending.Limits().PublicNameCount()),
+		StorageGib:    int64(lending.Limits().StorageGiB()),
+		InstanceCount: int64(lending.Limits().InstanceCount()),
 		Status: lending.Status().
 			String(),
 		ID:      string(lending.ID()),
@@ -154,7 +152,7 @@ func (t *transaction) Save(ctx context.Context, lending domain.Lending) error {
 }
 
 func (*transaction) Usage(context.Context, domain.ID) (domain.Resources, error) {
-	return domain.NewResources(0, 0, 0, 0, 0)
+	return domain.NewResources(0, 0, 0, 0)
 }
 
 func isConstraintError(err error) bool {

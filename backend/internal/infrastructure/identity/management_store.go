@@ -5,7 +5,6 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
-	"time"
 
 	app "github.com/Pepper-Steak/PeppeSteak/backend/internal/application/identity"
 	domain "github.com/Pepper-Steak/PeppeSteak/backend/internal/domain/identity"
@@ -82,9 +81,6 @@ func (m *managementTransaction) FindUser(
 		links,
 		int(row.Version),
 	)
-	if row.PersonalInvite {
-		account = account.WithPersonalInvitation()
-	}
 
 	return account, nil
 }
@@ -111,7 +107,7 @@ func (m *managementTransaction) ListUsers(ctx context.Context) ([]domain.User, e
 func (m *managementTransaction) AddUser(ctx context.Context, account domain.User) error {
 	err := m.queries.AddUser(ctx, identitysql.AddUserParams{
 		ID: string(account.ID()), DisplayName: account.DisplayName(), Role: string(account.Role()),
-		PersonalInvite: account.PersonallyInvited(), Version: int64(account.Version()),
+		Version: int64(account.Version()),
 	})
 	if isIdentityConstraintError(err) {
 		return domain.ErrVersionConflict
@@ -210,74 +206,6 @@ func (m *managementTransaction) FindUserByExternalIdentity(
 	}
 
 	return m.FindUser(ctx, domain.UserID(row.UserID))
-}
-
-func (m *managementTransaction) FindOrganization(
-	ctx context.Context,
-	id domain.OrganizationID,
-) (domain.Organization, error) {
-	return queryTables(m.queries).find(ctx, id)
-}
-
-func (m *managementTransaction) ListOrganizations(
-	ctx context.Context,
-) ([]domain.Organization, error) {
-	return queryTables(m.queries).list(ctx)
-}
-
-func (m *managementTransaction) ListOrganizationsForUser(
-	ctx context.Context,
-	id domain.UserID,
-) ([]domain.Organization, error) {
-	return queryTables(m.queries).listForUser(ctx, id)
-}
-
-func (m *managementTransaction) HasPendingOrganizationApplication(
-	ctx context.Context,
-	id domain.UserID,
-) (bool, error) {
-	exists, err := m.queries.HasPendingOrganizationApplication(ctx, string(id))
-	if err != nil {
-		return false, fmt.Errorf("find pending organization application: %w", err)
-	}
-
-	return exists, nil
-}
-
-func (m *managementTransaction) AddOrganization(
-	ctx context.Context,
-	value *domain.Organization,
-) error {
-	return insertOrganization(ctx, m.queries, value)
-}
-
-func (m *managementTransaction) SaveOrganization(
-	ctx context.Context,
-	value *domain.Organization,
-) error {
-	return saveOrganization(ctx, m.queries, value)
-}
-
-func (m *managementTransaction) DeleteOrganization(
-	ctx context.Context,
-	id domain.OrganizationID,
-) error {
-	return deleteOrganization(ctx, m.queries, id)
-}
-
-func (m *managementTransaction) UnusedInvitationIDs(
-	ctx context.Context,
-	id domain.OrganizationID,
-	now time.Time,
-) ([]string, error) {
-	return unusedInvitationIDs(ctx, m.queries, id, now)
-}
-
-func (m *managementTransaction) DeleteUnusedInvitations(
-	ctx context.Context,
-	id domain.OrganizationID,
-) error {
-	return deleteUnusedInvitations(ctx, m.queries, id)
 }
 
 func (*managementTransaction) RevokeSession(context.Context, string) error {

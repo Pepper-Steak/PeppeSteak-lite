@@ -78,7 +78,7 @@ func (fixedClock) Now() time.Time { return time.Unix(1_800_000_000, 0).UTC() }
 func operationView(id, status string) processmanager.OperationView {
 	return processmanager.OperationView{
 		ID: id, Kind: app.Create, TargetType: "instance", TargetID: "vm-1",
-		Borrower:  processmanager.BorrowerData{ID: "team", Kind: "organization"},
+		Borrower:  processmanager.BorrowerData{ID: "carol", Kind: "user"},
 		LendingID: "lease", RequestedBy: "alice", Status: status,
 	}
 }
@@ -99,7 +99,7 @@ func newAdminFixture(t *testing.T, lendingStatus string) *adminFixture {
 	store.data.lease.Free.Instances = 0
 	store.data.count = 1
 	store.data.vm = domain.Snapshot{
-		ID: "vm-1", Name: "demo", BorrowerID: "team", BorrowerKind: "organization",
+		ID: "vm-1", Name: "demo", BorrowerID: "carol", BorrowerKind: "user",
 		LendingID: "lease", TemplateID: "linux", SizeID: "size", HostID: "host",
 		IPAddress: "192.0.2.10", Lifecycle: domain.LifecycleReady,
 		Desired: domain.PowerRunning, Observed: domain.PowerRunning,
@@ -108,7 +108,7 @@ func newAdminFixture(t *testing.T, lendingStatus string) *adminFixture {
 
 	views := []app.InstanceView{{
 		ID: "vm-1", Name: "demo", LendingID: "lease", TemplateID: "linux", SizeID: "size",
-		Borrower:  appactor.BorrowerReference{OrganizationID: "team"},
+		Borrower:  appactor.BorrowerReference{UserID: "carol"},
 		Lifecycle: string(domain.LifecycleReady), DesiredState: string(domain.PowerRunning),
 		ObservedState: string(domain.PowerRunning), IPAddress: "192.0.2.10", KeyLookupEnabled: true,
 		CreatedAt: time.Unix(1_700_000_000, 0).UTC(),
@@ -159,7 +159,7 @@ func TestAdminDeleteInstanceAcceptsTerminatedLending(t *testing.T) {
 	err := json.Unmarshal(res.Body.Bytes(), &operation)
 	if err != nil || operation.Kind != app.Delete || operation.Status != "pending" ||
 		operation.Target.Id != "vm-1" || operation.RequestedBy == nil ||
-		*operation.RequestedBy != "owner" || operation.Borrower.Id != "team" ||
+		*operation.RequestedBy != "owner" || operation.Borrower.Id != "carol" ||
 		res.Header().Get("Location") != "/api/v1/operations/"+operation.Id {
 		t.Fatalf("unexpected acceptance: %s", res.Body)
 	}
@@ -310,7 +310,7 @@ func TestAdminListLendingInstances(t *testing.T) {
 
 	err := json.Unmarshal(res.Body.Bytes(), &list)
 	if err != nil || len(list.Items) != 1 || list.Items[0].Id != "vm-1" ||
-		list.Items[0].Borrower.Id != "team" || list.Items[0].LendingId != "lease" {
+		list.Items[0].Borrower.Id != "carol" || list.Items[0].LendingId != "lease" {
 		t.Fatalf("unexpected list: %s", res.Body)
 	}
 

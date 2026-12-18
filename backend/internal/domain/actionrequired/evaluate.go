@@ -23,7 +23,6 @@ func (s *Snapshot) Items(now time.Time) ([]Item, error) {
 	}
 
 	items = appendSchedules(items, s, now)
-	items = appendOrganizations(items, s.Organizations)
 
 	for index := range items {
 		if invalidItem(&items[index]) {
@@ -65,8 +64,8 @@ func appendObservations(items []Item, observations []Observation) []Item {
 }
 
 func observedReason(reason Reason) bool {
-	return reason == PublicationCertificateUnavailable || reason == StateDriftUnrecoverable ||
-		reason == ComputeHostUnreachable || reason == DatacenterFirewallDisabled
+	return reason == StateDriftUnrecoverable || reason == ComputeHostUnreachable ||
+		reason == DatacenterFirewallDisabled
 }
 
 func appendWorker(items []Item, worker *WorkerRun, now time.Time) ([]Item, error) {
@@ -111,48 +110,6 @@ func appendSchedules(items []Item, snapshot *Snapshot, now time.Time) []Item {
 	}
 
 	return items
-}
-
-func appendOrganizations(items []Item, organizations []Organization) []Item {
-	for index := range organizations {
-		org := &organizations[index]
-
-		switch {
-		case org.Kind == "invitation" && org.Status == "pending":
-			items = append(
-				items,
-				newItem(OrganizationApplicationPending, org.Target, org.AppliedAt),
-			)
-		case org.Kind == "invitation" && org.Status == "approved":
-			if org.Admins != nil && !org.Admins.Present {
-				items = append(
-					items,
-					newItem(OrganizationWithoutAdmin, org.Target, org.Admins.CheckedAt),
-				)
-			}
-		case org.Kind == "github_org" && org.Status == "approved":
-			items = appendGitHub(items, org)
-		default:
-			continue
-		}
-	}
-
-	return items
-}
-
-func appendGitHub(items []Item, org *Organization) []Item {
-	if org.GitHub == nil {
-		return items
-	}
-
-	switch org.GitHub.State {
-	case "failed":
-		return append(items, newItem(GitHubOrgSyncFailed, org.Target, org.GitHub.DetectedAt))
-	case "link_lost":
-		return append(items, newItem(GitHubOrgLinkLost, org.Target, org.GitHub.DetectedAt))
-	default:
-		return items
-	}
 }
 
 func invalidItem(item *Item) bool {

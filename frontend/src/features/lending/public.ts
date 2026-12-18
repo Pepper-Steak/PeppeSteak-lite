@@ -8,8 +8,6 @@ export type {
   LendingTerms,
 } from "../../api/lending.ts";
 export { instanceCreationAvailability } from "./instanceCreationAvailability.ts";
-export type { OngoingLendingStatus } from "./lendingAdmin.ts";
-export { organizationLendingStatuses } from "./lendingAdmin.ts";
 export type {
   LendingTermsErrors,
   LendingTermsField,

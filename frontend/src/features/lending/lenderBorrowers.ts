@@ -18,8 +18,7 @@ const areLimitsEqual = (a: LendingLimits, b: LendingLimits): boolean =>
   a.cpuCores === b.cpuCores &&
   a.memoryMiB === b.memoryMiB &&
   a.storageGiB === b.storageGiB &&
-  a.instanceCount === b.instanceCount &&
-  a.publicNameCount === b.publicNameCount;
+  a.instanceCount === b.instanceCount;
 
 const updateLendingTerms = async (
   { before, patch }: GuardedTermsUpdate,

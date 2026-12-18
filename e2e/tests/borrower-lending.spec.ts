@@ -16,7 +16,6 @@ const limits = {
   memoryMiB: 2048,
   storageGiB: 20,
   instanceCount: 2,
-  publicNameCount: 0,
 } as const;
 
 type Headers = Record<string, string>;

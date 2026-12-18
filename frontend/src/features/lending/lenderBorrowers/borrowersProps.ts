@@ -1,6 +1,6 @@
 import type { StatusPillProps } from "../../../components/ui/StatusPill/StatusPill.tsx";
 
-type Resource = "cpu" | "memory" | "disk" | "vms" | "names";
+type Resource = "cpu" | "memory" | "disk" | "vms";
 interface Usage {
   readonly used: number;
   readonly limit: number;

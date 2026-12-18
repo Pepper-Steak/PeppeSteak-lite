@@ -11,7 +11,6 @@ const lending = (status: ConsoleLending["status"], expiresAt: string): ConsoleLe
     cpuCores: 4,
     instanceCount: 2,
     memoryMiB: 4096,
-    publicNameCount: 2,
     storageGiB: 40,
   },
   status,
@@ -19,7 +18,6 @@ const lending = (status: ConsoleLending["status"], expiresAt: string): ConsoleLe
     cpuCores: 1,
     instanceCount: 1,
     memoryMiB: 1024,
-    publicNameCount: 0,
     storageGiB: 10,
   },
 });
@@ -44,7 +42,7 @@ describe("ホームの次の案内", () => {
         hasKeys: true,
         operations: [{ status: "failed", target: { id: "lending-1", type: "lending" } }],
       }),
-    ).toBe("publish");
+    ).toBe("connect");
   });
 
   it("借り手が再試行できる VM の失敗は履歴を案内する", () => {
@@ -60,7 +58,7 @@ describe("ホームの次の案内", () => {
   it.each([
     { hasInstances: false, hasKeys: false, expected: "start" },
     { hasInstances: false, hasKeys: true, expected: "create" },
-    { hasInstances: true, hasKeys: true, expected: "publish" },
+    { hasInstances: true, hasKeys: true, expected: "connect" },
   ] as const)("状態に合う次の案内を返す", ({ hasInstances, hasKeys, expected }) => {
     expect(borrowerHomeNextAction({ hasInstances, hasKeys, operations: [] })).toBe(expected);
   });

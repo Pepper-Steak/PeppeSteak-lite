@@ -20,21 +20,11 @@ type borrowerPersistence struct {
 }
 
 func restoreLending(row *lendingsql.LendingLending) (domain.Lending, error) {
-	var (
-		userID         domain.UserID
-		organizationID domain.OrganizationID
-	)
-
-	switch row.BorrowerKind {
-	case "user":
-		userID = domain.UserID(row.BorrowerID)
-	case "organization":
-		organizationID = domain.OrganizationID(row.BorrowerID)
-	default:
+	if row.BorrowerKind != "user" {
 		return domain.Lending{}, fmt.Errorf("%w: %q", errUnknownBorrowerKind, row.BorrowerKind)
 	}
 
-	borrower, err := domain.NewBorrower(userID, organizationID)
+	borrower, err := domain.NewBorrower(domain.UserID(row.BorrowerID))
 	if err != nil {
 		return domain.Lending{}, fmt.Errorf("restore lending borrower: %w", err)
 	}
@@ -44,7 +34,6 @@ func restoreLending(row *lendingsql.LendingLending) (domain.Lending, error) {
 		int(row.MemoryMib),
 		int(row.StorageGib),
 		int(row.InstanceCount),
-		int(row.PublicNameCount),
 	)
 	if err != nil {
 		return domain.Lending{}, fmt.Errorf("restore lending limits: %w", err)
@@ -76,11 +65,7 @@ func restoreLending(row *lendingsql.LendingLending) (domain.Lending, error) {
 }
 
 func borrowerColumns(borrower domain.Borrower) borrowerPersistence {
-	if borrower.UserID() != "" {
-		return borrowerPersistence{kind: "user", id: string(borrower.UserID())}
-	}
-
-	return borrowerPersistence{kind: "organization", id: string(borrower.OrganizationID())}
+	return borrowerPersistence{kind: "user", id: string(borrower.UserID())}
 }
 
 func parseStatus(value string) (domain.Status, error) {

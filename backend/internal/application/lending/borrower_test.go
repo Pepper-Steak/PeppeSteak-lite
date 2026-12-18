@@ -2,38 +2,24 @@ package lending_test
 
 import (
 	"testing"
-	"time"
 
 	appactor "github.com/Pepper-Steak/PeppeSteak/backend/internal/application/actor"
-	"github.com/Pepper-Steak/PeppeSteak/backend/internal/application/lending/lendingtest"
 	domain "github.com/Pepper-Steak/PeppeSteak/backend/internal/domain/lending"
 )
 
-func TestBorrowerLendingMembershipAndSelection(t *testing.T) {
+func TestBorrowerLendingSelection(t *testing.T) {
 	t.Parallel()
 
 	for _, test := range []struct {
-		name          string
-		borrowerID    string
-		personal      bool
-		organization  bool
-		member        bool
-		expiredMember bool
-		terminated    bool
-		code          string
+		name       string
+		borrowerID string
+		personal   bool
+		terminated bool
+		code       string
 	}{
 		{name: "none", borrowerID: "alice", code: "lending.not_found"},
 		{name: "personal", borrowerID: "alice", personal: true},
-		{name: "organization", borrowerID: "lab", organization: true, member: true},
-		{name: "member without lending", borrowerID: "lab", member: true, code: "lending.not_found"},
-		{name: "outsider", borrowerID: "lab", organization: true, code: "borrower.not_found"},
-		{
-			name:       "expired membership",
-			borrowerID: "lab", organization: true, member: true, expiredMember: true,
-			code: "borrower.not_found",
-		},
-		{name: "both, personal", borrowerID: "alice", personal: true, organization: true, member: true},
-		{name: "both, organization", borrowerID: "lab", personal: true, organization: true, member: true},
+		{name: "another borrower", borrowerID: "carol", personal: true, code: "borrower.not_found"},
 		{name: "terminated", borrowerID: "alice", personal: true, terminated: true, code: "lending.not_found"},
 	} {
 		t.Run(test.name, func(t *testing.T) {
@@ -44,23 +30,6 @@ func TestBorrowerLendingMembershipAndSelection(t *testing.T) {
 				view := create(t, &env)
 				if test.terminated {
 					setStatus(t, &env, view.ID, domain.Terminated)
-				}
-			}
-
-			if test.organization {
-				env.command.Borrower = organization("lab")
-				create(t, &env)
-			}
-
-			if test.member {
-				until := env.clock.Time.Add(time.Hour)
-				if test.expiredMember {
-					until = env.clock.Time
-				}
-
-				env.access.Memberships["alice"] = []lendingtest.Membership{
-					{OrganizationID: "lab", ValidUntil: until},
-					{OrganizationID: "lab", ValidUntil: until},
 				}
 			}
 

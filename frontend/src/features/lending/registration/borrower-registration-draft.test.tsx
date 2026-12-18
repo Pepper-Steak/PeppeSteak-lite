@@ -37,7 +37,6 @@ const Fixture = (): ReactElement => {
             expiresAt: field("expiresAt"),
             instanceCount: field("instanceCount"),
             memoryMiB: field("memoryMiB"),
-            publicNameCount: field("publicNameCount"),
             storageGiB: field("storageGiB"),
           },
           onPresetChange: vi.fn(),

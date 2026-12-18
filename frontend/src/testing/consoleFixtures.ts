@@ -10,13 +10,6 @@ export const personal = {
   displayName: "Alice",
   id: "alice",
   kind: "user",
-  organizationAdmin: false,
-} as const;
-export const organization = {
-  displayName: "Lab",
-  id: "lab",
-  kind: "organization",
-  organizationAdmin: true,
 } as const;
 
 export const personalLending = {
@@ -27,7 +20,6 @@ export const personalLending = {
     cpuCores: 2,
     instanceCount: 2,
     memoryMiB: 2048,
-    publicNameCount: 1,
     storageGiB: 20,
   },
   status: "active",
@@ -35,7 +27,6 @@ export const personalLending = {
     cpuCores: 0,
     instanceCount: 0,
     memoryMiB: 0,
-    publicNameCount: 0,
     storageGiB: 0,
   },
 } as const;
@@ -47,7 +38,6 @@ export const mockMe = (
   mockApiJson("get", "/me", ok, {
     body: {
       borrowers,
-      canCreateOrganization: false,
       displayName: personal.displayName,
       id: personal.id,
       role,

@@ -13,7 +13,7 @@ func TestInvitationConsumption(t *testing.T) {
 
 	now := time.Date(2026, 11, 26, 0, 0, 0, 0, time.UTC)
 
-	invitation, err := domain.NewInvitation("invite", "user", "lab", "digest", now)
+	invitation, err := domain.NewInvitation("invite", "user", "digest", now)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -38,8 +38,7 @@ func TestInvitationConsumption(t *testing.T) {
 		t.Fatalf("reuse: %v", err)
 	}
 
-	if invitation.Consumed() || invitation.OrganizationID() != "lab" ||
-		invitation.UserID() != "user" {
+	if invitation.Consumed() || invitation.UserID() != "user" {
 		t.Fatal("invitation mutated")
 	}
 

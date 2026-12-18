@@ -65,16 +65,15 @@ func (q *Queries) AddSSHKey(ctx context.Context, arg AddSSHKeyParams) error {
 }
 
 const addUser = `-- name: AddUser :exec
-INSERT INTO identity_users (id, display_name, role, version, personal_invite)
-VALUES (?1, ?2, ?3, ?4, ?5)
+INSERT INTO identity_users (id, display_name, role, version)
+VALUES (?1, ?2, ?3, ?4)
 `
 
 type AddUserParams struct {
-	ID             string
-	DisplayName    string
-	Role           string
-	Version        int64
-	PersonalInvite bool
+	ID          string
+	DisplayName string
+	Role        string
+	Version     int64
 }
 
 func (q *Queries) AddUser(ctx context.Context, arg AddUserParams) error {
@@ -83,7 +82,6 @@ func (q *Queries) AddUser(ctx context.Context, arg AddUserParams) error {
 		arg.DisplayName,
 		arg.Role,
 		arg.Version,
-		arg.PersonalInvite,
 	)
 	return err
 }
@@ -132,7 +130,7 @@ func (q *Queries) FindExternalIdentityByIssuerSubject(ctx context.Context, arg F
 }
 
 const getUser = `-- name: GetUser :one
-SELECT id, display_name, role, version, personal_invite
+SELECT id, display_name, role, version
 FROM identity_users
 WHERE id = ?1
 `
@@ -145,7 +143,6 @@ func (q *Queries) GetUser(ctx context.Context, id string) (IdentityUser, error) 
 		&i.DisplayName,
 		&i.Role,
 		&i.Version,
-		&i.PersonalInvite,
 	)
 	return i, err
 }
@@ -236,7 +233,7 @@ func (q *Queries) ListUserSSHKeys(ctx context.Context, userID string) ([]ListUse
 }
 
 const listUsers = `-- name: ListUsers :many
-SELECT id, display_name, role, version, personal_invite
+SELECT id, display_name, role, version
 FROM identity_users
 ORDER BY id
 `
@@ -255,7 +252,6 @@ func (q *Queries) ListUsers(ctx context.Context) ([]IdentityUser, error) {
 			&i.DisplayName,
 			&i.Role,
 			&i.Version,
-			&i.PersonalInvite,
 		); err != nil {
 			return nil, err
 		}

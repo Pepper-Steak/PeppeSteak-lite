@@ -13,10 +13,6 @@ const notices: readonly {
     state: "unregistered",
     title: "このアカウントは登録されていません。",
   },
-  {
-    state: "excluded",
-    title: "このアカウントは組織から除外されています。組織の管理者に確認してください。",
-  },
 ];
 
 describe("ログインの表示", () => {

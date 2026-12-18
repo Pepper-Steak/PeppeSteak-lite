@@ -32,7 +32,6 @@ const asRow = (lending: BorrowerLending): Row => {
       cpu: { limit: limits.cpuCores, used: usage.cpuCores },
       disk: { limit: limits.storageGiB, used: usage.storageGiB },
       memory: { limit: limits.memoryMiB / mibPerGib, used: usage.memoryMiB / mibPerGib },
-      names: { limit: limits.publicNameCount, used: usage.publicNameCount },
       vms: { limit: limits.instanceCount, used: usage.instanceCount },
     },
   };

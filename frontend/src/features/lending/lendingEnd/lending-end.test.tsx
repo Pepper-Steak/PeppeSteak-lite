@@ -16,11 +16,10 @@ const route = "/console/lender/borrowers/lending-1/end";
 const apiLending = "/admin/lendings/{lendingId}";
 const apiEnd = "/admin/lendings/{lendingId}/terminate";
 const apiInstances = "/admin/lendings/{lendingId}/instances";
-const apiEndpoints = "/admin/lendings/{lendingId}/endpoints";
 const name = "試験借り手";
 const endAction = "貸出を終了する";
 const alreadyEnded = /終了処理中か、すでに終了しています/u;
-const quota = { cpuCores: 2, instanceCount: 2, memoryMiB: 512, publicNameCount: 2, storageGiB: 32 };
+const quota = { cpuCores: 2, instanceCount: 2, memoryMiB: 512, storageGiB: 32 };
 const lending: components["schemas"]["Lending"] = {
   borrower: { id: "user-1", kind: "user" },
   expiresAt: "2030-12-08T00:00:00Z",
@@ -33,7 +32,7 @@ const pending: components["schemas"]["Operation"] = {
   ...pendingOperation,
   kind: "terminate_lending",
   steps: [
-    { name: "remove_routes", status: "running" },
+    { name: "block_bastion", status: "running" },
     { name: "power_off_instances", status: "pending" },
     { name: "start_cooldown", status: "pending" },
   ],
@@ -50,7 +49,6 @@ const impact = (): readonly HttpHandler[] => [
     },
   }),
   mockApiJson("get", apiInstances, ok, { body: { items: [] } }),
-  mockApiJson("get", apiEndpoints, ok, { body: { items: [] } }),
 ];
 
 const enterName = async (): Promise<HTMLButtonElement> => {
@@ -91,7 +89,7 @@ describe("貸出の終了", () => {
       ...impact(),
       mockApiJson("post", apiEnd, accepted, { body: pending, inspect: sent }),
     );
-    server.use(mockApiNetworkError("get", apiEndpoints));
+    server.use(mockApiNetworkError("get", apiInstances));
     try {
       renderConsole(route);
       expect(await screen.findByText("終了の影響範囲を取得できませんでした。")).toBeDefined();
@@ -171,7 +169,7 @@ const retrySetup = (): {
       inspect: sent,
     }),
     mockApiJson("get", "/operations/{operationId}", ok, {
-      body: { ...pending, failure: { code: "internal", step: "remove_routes" }, status: "failed" },
+      body: { ...pending, failure: { code: "internal", step: "block_bastion" }, status: "failed" },
     }),
   );
   return { sent, server, succeed };
@@ -188,7 +186,7 @@ describe("貸出終了の再送", () => {
       fireEvent.click(screen.getByRole("button", { name: endAction }));
       expect(
         await screen.findByText(
-          "公開の停止で止まりました: サーバーで問題が起きました。",
+          "接続の停止で止まりました: サーバーで問題が起きました。",
           {},
           { timeout: waitForPollingMs },
         ),

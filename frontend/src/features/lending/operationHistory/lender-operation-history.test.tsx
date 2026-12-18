@@ -20,7 +20,7 @@ const mockCount = (): ReturnType<typeof mockMe> =>
 const borrowerName = "借り手の表示名";
 const vmName = "演習サーバー";
 const lendingLabel = "借り手の表示名（期限 2030-12-08）";
-const quota = { cpuCores: 2, instanceCount: 2, memoryMiB: 512, publicNameCount: 2, storageGiB: 32 };
+const quota = { cpuCores: 2, instanceCount: 2, memoryMiB: 512, storageGiB: 32 };
 
 const mountHistoryServer = (
   ...handlers: Parameters<typeof listenConsole>
@@ -40,7 +40,6 @@ const mountHistoryServer = (
         ],
       },
     }),
-    mockApiJson("get", "/admin/organizations", ok, { body: { items: [] } }),
     mockApiJson("get", "/admin/lendings", ok, {
       body: {
         items: [

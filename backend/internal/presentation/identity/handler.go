@@ -20,10 +20,7 @@ type Handler struct {
 
 // ManagementServices holds the application services used by each identity API group.
 type ManagementServices struct {
-	Users             *appidentity.ManagementService
-	Organizations     *appidentity.OrganizationService
-	Members           *appidentity.OrganizationMemberService
-	OrganizationAdmin *appidentity.OrganizationAdminService
+	Users *appidentity.ManagementService
 }
 
 // NewHandler creates the handler and connects the selected management capabilities.
@@ -53,19 +50,17 @@ func (h *Handler) GetMe(
 	borrowers := make([]openapi.Borrower, 0, len(profile.Borrowers))
 	for _, borrower := range profile.Borrowers {
 		borrowers = append(borrowers, openapi.Borrower{
-			Kind:              openapi.BorrowerKind(borrower.Kind),
-			Id:                borrower.ID,
-			DisplayName:       borrower.DisplayName,
-			OrganizationAdmin: borrower.OrganizationAdmin,
+			Kind:        openapi.BorrowerKind(borrower.Kind),
+			Id:          borrower.ID,
+			DisplayName: borrower.DisplayName,
 		})
 	}
 
 	return openapi.GetMe200JSONResponse{
-		Id:                    profile.ID,
-		DisplayName:           profile.DisplayName,
-		Role:                  openapi.Role(profile.Role),
-		CanCreateOrganization: profile.CanCreateOrganization,
-		Borrowers:             borrowers,
+		Id:          profile.ID,
+		DisplayName: profile.DisplayName,
+		Role:        openapi.Role(profile.Role),
+		Borrowers:   borrowers,
 	}, nil
 }
 

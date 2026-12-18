@@ -50,7 +50,6 @@ const columnsFor = (now: Date, onOpen: (id: string) => void): readonly DataColum
   // biome-ignore lint/security/noSecrets: 数値の列見出し。
   resourceColumn("disk", "ディスク（GiB）", "GiB"),
   resourceColumn("vms", "VM（台）", "台"),
-  resourceColumn("names", "公開名（件）", "件"),
   {
     cell: ({ id, name }: Row): ReactElement => {
       const open = (): void => onOpen(id);

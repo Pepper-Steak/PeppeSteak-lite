@@ -19,7 +19,6 @@ describe("貸出の上限と期限", () => {
         cpuCores: 4,
         instanceCount: 4,
         memoryMiB: 8192,
-        publicNameCount: 0,
         storageGiB: 100,
       },
       valid: true,

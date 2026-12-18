@@ -187,7 +187,6 @@ func TestExpiredInvitationAndFailedCreation(t *testing.T) {
 	expired, err := domain.NewInvitation(
 		"expired",
 		domain.UserID(user.ID),
-		domain.OrganizationID(""),
 		deps.Digest(invite.Token),
 		deps.Now().Add(-72*time.Hour),
 	)
@@ -318,16 +317,14 @@ func TestManagementAuditResultFollowsErrorKind(t *testing.T) {
 	}
 }
 
-func TestOrganizationAcceptanceAtomicity(t *testing.T) {
+func TestInvitationAcceptanceAtomicity(t *testing.T) {
 	t.Parallel()
 
-	const token = "organization-invitation-token-at-least-32"
+	const token = "personal-invitation-token-at-least-32-chars"
 
 	store := identitytest.NewStore()
 
-	err := identitytest.SeedOrganizationInvitation(store, token, identitytest.OrganizationState{
-		Approved: true, InvitationBased: true, Administrators: 1,
-	})
+	err := identitytest.SeedInvitation(store, token)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -346,10 +343,10 @@ func TestOrganizationAcceptanceAtomicity(t *testing.T) {
 	store.Failure = errManagementCommit
 
 	err = service.AcceptInvitation(ctx, token)
-	if !errors.Is(err, errManagementCommit) || store.IsMember("lab", "invited") ||
+	if !errors.Is(err, errManagementCommit) ||
 		len(store.Users["invited"].ExternalIdentities()) != 0 ||
 		store.Invitations[deps.Digest(token)].Consumed() {
-		t.Fatal("partial organization acceptance persisted")
+		t.Fatal("partial invitation acceptance persisted")
 	}
 
 	store.Failure = nil
@@ -377,13 +374,9 @@ func TestOrganizationAcceptanceAtomicity(t *testing.T) {
 
 	group.Wait()
 
-	if successes.Load() != 1 || gone.Load() != 7 || !store.IsMember("lab", "invited") {
-		t.Fatalf(
-			"success=%d gone=%d member=%v",
-			successes.Load(),
-			gone.Load(),
-			store.IsMember("lab", "invited"),
-		)
+	linked := len(store.Users["invited"].ExternalIdentities())
+	if successes.Load() != 1 || gone.Load() != 7 || linked != 1 {
+		t.Fatalf("success=%d gone=%d linked=%d", successes.Load(), gone.Load(), linked)
 	}
 
 	link := store.Users["invited"].ExternalIdentities()[0]

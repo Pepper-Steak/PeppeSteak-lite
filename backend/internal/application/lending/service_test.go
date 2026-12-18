@@ -40,9 +40,8 @@ func newFixture() fixture {
 			"bob": "borrower", "owner2": "owner",
 		},
 		Borrowers: map[string]appactor.BorrowerReference{
-			"alice": {UserID: "alice"}, "bob": {UserID: "bob"}, "lab": {OrganizationID: "lab"},
+			"alice": {UserID: "alice"}, "bob": {UserID: "bob"}, "carol": {UserID: "carol"},
 		},
-		Memberships: map[string][]lendingtest.Membership{},
 	}
 	clock := &lendingtest.Clock{Time: time.Date(2030, 1, 1, 0, 0, 0, 0, time.UTC)}
 
@@ -66,11 +65,10 @@ func newFixture() fixture {
 			Borrower:  individual("alice"),
 			ExpiresAt: clock.Time.Add(time.Hour),
 			Limits: app.ResourcesData{
-				CPUCores:        2,
-				MemoryMiB:       2048,
-				StorageGiB:      20,
-				InstanceCount:   2,
-				PublicNameCount: 1,
+				CPUCores:      2,
+				MemoryMiB:     2048,
+				StorageGiB:    20,
+				InstanceCount: 2,
 			},
 		},
 	}
@@ -78,10 +76,6 @@ func newFixture() fixture {
 
 func individual(id string) app.BorrowerData {
 	return app.BorrowerData{Kind: appactor.BorrowerKindUser, ID: id}
-}
-
-func organization(id string) app.BorrowerData {
-	return app.BorrowerData{Kind: appactor.BorrowerKindOrganization, ID: id}
 }
 
 func create(t *testing.T, env *fixture) app.View {
@@ -140,7 +134,7 @@ func TestCreateAndRead(t *testing.T) {
 		t.Fatal("create registered operation")
 	}
 
-	usage, err := domain.NewResources(1, 1024, 10, 1, 1)
+	usage, err := domain.NewResources(1, 1024, 10, 1)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -148,8 +142,7 @@ func TestCreateAndRead(t *testing.T) {
 	env.store.Usages[domain.ID(view.ID)] = usage
 
 	got, err := env.service.GetForBorrower(t.Context(), env.alice, "alice")
-	if err != nil || got.ID != view.ID || got.Usage.CPUCores != 1 ||
-		got.Usage.PublicNameCount != 1 {
+	if err != nil || got.ID != view.ID || got.Usage.CPUCores != 1 {
 		t.Fatalf("borrower lending = %+v, %v", got, err)
 	}
 
@@ -194,18 +187,8 @@ func TestCreateValidation(t *testing.T) {
 		{name: "empty borrower", edit: func(f *fixture) { f.command.Borrower.ID = " " }, code: "lending.invalid_borrower"},
 		{name: "unknown kind", edit: func(f *fixture) { f.command.Borrower.Kind = "team" }, code: "lending.invalid_borrower"},
 		{name: "unknown borrower", edit: func(f *fixture) { f.command.Borrower.ID = "unknown" }, code: "borrower.not_found"},
-		{
-			name: "user as organization",
-			edit: func(f *fixture) { f.command.Borrower = organization("alice") },
-			code: "borrower.not_found",
-		},
 		{name: "expiry", edit: func(f *fixture) { f.command.ExpiresAt = f.clock.Time }, code: "lending.invalid_expiry"},
 		{name: "zero cpu", edit: func(f *fixture) { f.command.Limits.CPUCores = 0 }, code: "lending.invalid_limits"},
-		{
-			name: "negative names",
-			edit: func(f *fixture) { f.command.Limits.PublicNameCount = -1 },
-			code: "lending.invalid_limits",
-		},
 		{
 			name: "unregistered identity reference",
 			edit: func(f *fixture) { f.access.Borrowers["alice"] = appactor.BorrowerReference{} },

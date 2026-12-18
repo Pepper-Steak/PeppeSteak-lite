@@ -2,7 +2,6 @@ package compute
 
 import (
 	"context"
-	"slices"
 	"strconv"
 	"time"
 
@@ -409,14 +408,7 @@ func authorizeInstance(
 }
 
 func (scope Scope) permits(actor string) bool {
-	switch scope.Borrower.Kind {
-	case appactor.BorrowerKindUser:
-		return actor == scope.Borrower.ID
-	case appactor.BorrowerKindOrganization:
-		return slices.Contains(scope.Members, actor)
-	default:
-		return false
-	}
+	return scope.Borrower.Kind == appactor.BorrowerKindUser && actor == scope.Borrower.ID
 }
 
 func mutationError(err error) error {
@@ -539,25 +531,9 @@ func allocate(
 	return lending.AllocateVM(&ledger, offer.Size)
 }
 
-// borrowerPublicKeys は VM に配る公開鍵を集める。個人は本人、組織は所属するメンバーの鍵を使う。
+// borrowerPublicKeys は VM に配る公開鍵として、借り手本人の登録済みの鍵を集める。
 func borrowerPublicKeys(tx Tx, scope Scope) ([]string, error) {
-	users := scope.Members
-	if scope.Borrower.Kind == appactor.BorrowerKindUser {
-		users = []string{scope.Borrower.ID}
-	}
-
-	var keys []string
-
-	for _, user := range users {
-		registered, err := tx.PublicKeys(user)
-		if err != nil {
-			return nil, err
-		}
-
-		keys = append(keys, registered...)
-	}
-
-	return keys, nil
+	return tx.PublicKeys(scope.Borrower.ID)
 }
 
 func acceptedOperation(
@@ -633,10 +609,7 @@ func (lease *Lease) available(originalID string, now time.Time) bool {
 
 // instanceView は保存した VM の状態を presentation に渡す DTO に変換する。
 func instanceView(state *domain.Snapshot) InstanceView {
-	borrower := appactor.BorrowerReference{UserID: state.BorrowerID, OrganizationID: ""}
-	if state.BorrowerKind == appactor.BorrowerKindOrganization {
-		borrower = appactor.BorrowerReference{UserID: "", OrganizationID: state.BorrowerID}
-	}
+	borrower := appactor.BorrowerReference{UserID: state.BorrowerID}
 
 	return InstanceView{
 		ID:                state.ID,

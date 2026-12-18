@@ -219,19 +219,12 @@ func (tx *transaction) AddReceipt(_ context.Context, receipt *processmanager.Rec
 	return nil
 }
 
-// Membership は fake の所属の有効期間。除外や所属削除は項目を取り除いて表す。
-type Membership struct {
-	OrganizationID string
-	ValidUntil     time.Time
-}
-
-// Access は認証後のプロフィールと借り手・所属照会の fake。
+// Access は認証後のプロフィールと借り手照会の fake。
 type Access struct {
 	// Roles は利用者 ID ごとの保存済みの役割（"owner" が貸し手）。ない利用者は未認証として扱う。
-	Roles       map[string]string
-	Borrowers   map[string]appactor.BorrowerReference
-	Memberships map[string][]Membership
-	Failure     error
+	Roles     map[string]string
+	Borrowers map[string]appactor.BorrowerReference
+	Failure   error
 }
 
 // IsLender はリクエストで渡した Role を信用せず保存済みプロフィールを使う。
@@ -248,9 +241,9 @@ func (a *Access) IsLender(_ context.Context, caller appactor.Principal) (bool, e
 	return role == "owner", nil
 }
 
-// VerifyBorrower は登録された個人・承認済み組織だけを受け入れる。
+// VerifyBorrower は登録された個人だけを受け入れる。
 func (a *Access) VerifyBorrower(_ context.Context, borrower appactor.BorrowerReference) error {
-	registered, found := a.Borrowers[borrower.UserID+borrower.OrganizationID]
+	registered, found := a.Borrowers[borrower.UserID]
 	if !found || registered != borrower {
 		return apperror.NotFound("borrower.not_found")
 	}
@@ -258,20 +251,14 @@ func (a *Access) VerifyBorrower(_ context.Context, borrower appactor.BorrowerRef
 	return a.Failure
 }
 
-// ActingBorrower は本人か、有効期限前の所属がある組織だけを返す。
+// ActingBorrower は本人だけを返す。
 func (a *Access) ActingBorrower(
 	_ context.Context,
 	userID, borrowerID string,
-	now time.Time,
+	_ time.Time,
 ) (appactor.BorrowerReference, error) {
 	if userID != "" && borrowerID == userID {
-		return appactor.BorrowerReference{UserID: userID, OrganizationID: ""}, a.Failure
-	}
-
-	for _, membership := range a.Memberships[userID] {
-		if membership.OrganizationID == borrowerID && now.Before(membership.ValidUntil) {
-			return appactor.BorrowerReference{UserID: "", OrganizationID: borrowerID}, a.Failure
-		}
+		return appactor.BorrowerReference{UserID: userID}, a.Failure
 	}
 
 	return appactor.BorrowerReference{}, apperror.NotFound("borrower.not_found")

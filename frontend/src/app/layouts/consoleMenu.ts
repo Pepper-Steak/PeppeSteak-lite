@@ -1,8 +1,6 @@
 import {
   BookOpen,
-  Building2,
   ClipboardList,
-  Globe,
   House,
   KeyRound,
   type LucideIcon,
@@ -21,16 +19,13 @@ interface MenuPage {
 
 const borrowerPages: readonly MenuPage[] = [
   { icon: Monitor, label: "VM", path: "vms" },
-  { icon: Globe, label: "Web で公開", path: "publications" },
   { icon: KeyRound, label: "接続の鍵", path: "keys" },
   { icon: ClipboardList, label: "操作履歴", path: "operations" },
-  { icon: Building2, label: "組織", path: "organizations" },
   { icon: BookOpen, label: "利用案内", path: "guide" },
 ];
 
 const lenderPages: readonly MenuPage[] = [
   { icon: Users, label: "借り手", path: "borrowers" },
-  { icon: Building2, label: "組織", path: "organizations" },
   { icon: Server, label: "提供ホスト", path: "hosts" },
   { icon: ClipboardList, label: "処理履歴", path: "operations" },
   { icon: BookOpen, label: "利用案内", path: "guide" },

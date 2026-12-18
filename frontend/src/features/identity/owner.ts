@@ -1,21 +1,8 @@
 import type { BorrowerOwner as ApiBorrowerOwner } from "../../api/identity.ts";
 export type BorrowerOwner = ApiBorrowerOwner;
 
+/** 操作できる借り手を返す。初期版は本人だけで、組織は後の版で足す。 */
 export const ownerChoices = (
   viewerId: string,
   borrowers: readonly BorrowerOwner[],
-): readonly BorrowerOwner[] => {
-  const organizations = new Map<string, BorrowerOwner>();
-  for (const borrower of borrowers) {
-    if (borrower.kind === "organization") {
-      organizations.set(borrower.id, borrower);
-    }
-  }
-  const personal = borrowers.find(
-    (borrower) => borrower.kind === "user" && borrower.id === viewerId,
-  );
-  if (personal === undefined) {
-    return [...organizations.values()];
-  }
-  return [personal, ...organizations.values()];
-};
+): readonly BorrowerOwner[] => borrowers.filter((borrower) => borrower.id === viewerId);

@@ -28,7 +28,7 @@ func findInvitation(
 
 	return domain.RestoreInvitation(
 		domain.InvitationID(row.ID), domain.UserID(row.UserID),
-		domain.OrganizationID(row.OrganizationID), row.Digest, row.ExpiresAt, row.Consumed,
+		row.Digest, row.ExpiresAt, row.Consumed,
 	)
 }
 
@@ -38,8 +38,7 @@ func insertInvitation(
 	value domain.Invitation,
 ) error {
 	err := queries.AddInvitation(ctx, identitysql.AddInvitationParams{
-		ID: string(value.ID()), UserID: string(value.UserID()),
-		OrganizationID: string(value.OrganizationID()), Digest: value.Digest(),
+		ID: string(value.ID()), UserID: string(value.UserID()), Digest: value.Digest(),
 		ExpiresAt: value.ExpiresAt(), Consumed: value.Consumed(),
 	})
 	if err != nil {

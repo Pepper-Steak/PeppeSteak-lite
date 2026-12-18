@@ -30,7 +30,6 @@ const emptyInput: RegistrationInput = {
   expiresAt: "",
   instanceCount: "",
   memoryMiB: "",
-  publicNameCount: "",
   storageGiB: "",
 };
 

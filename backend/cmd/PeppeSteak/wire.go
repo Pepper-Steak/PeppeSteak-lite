@@ -15,7 +15,6 @@ import (
 	appidentity "github.com/Pepper-Steak/PeppeSteak/backend/internal/application/identity"
 	applending "github.com/Pepper-Steak/PeppeSteak/backend/internal/application/lending"
 	appprocessmanager "github.com/Pepper-Steak/PeppeSteak/backend/internal/application/processmanager"
-	apppublication "github.com/Pepper-Steak/PeppeSteak/backend/internal/application/publication"
 	"github.com/Pepper-Steak/PeppeSteak/backend/internal/application/unavailable"
 	infracompute "github.com/Pepper-Steak/PeppeSteak/backend/internal/infrastructure/compute"
 	"github.com/Pepper-Steak/PeppeSteak/backend/internal/infrastructure/database"
@@ -30,7 +29,6 @@ import (
 	presidentity "github.com/Pepper-Steak/PeppeSteak/backend/internal/presentation/identity"
 	preslending "github.com/Pepper-Steak/PeppeSteak/backend/internal/presentation/lending"
 	presprocessmanager "github.com/Pepper-Steak/PeppeSteak/backend/internal/presentation/processmanager"
-	prespublication "github.com/Pepper-Steak/PeppeSteak/backend/internal/presentation/publication"
 )
 
 // newHandler is the composition root: it migrates the database, builds each layer from the
@@ -74,7 +72,7 @@ func newHandlerWithLending(
 
 	clock := system.Clock{}
 	users := infraidentity.NewRepository(db)
-	borrowerAccess := infraidentity.NewLendingAccess(users, users, clock)
+	borrowerAccess := infraidentity.NewLendingAccess(users)
 	auditRecorder := infraidentity.NewAuditRecorder(db)
 	auditLogger := appaudit.NewService(auditRecorder, logger)
 
@@ -91,7 +89,6 @@ func newHandlerWithLending(
 	}
 
 	identityService := appidentity.NewService(
-		users,
 		users,
 		infraidentity.SSHKeyParser{},
 		clock,
@@ -188,7 +185,6 @@ func newAPIServer(deps *apiDependencies) httpapi.Server {
 	wireIdentity(deps, &handlers)
 	wireLending(deps, &handlers)
 	wireCompute(deps, &handlers)
-	wirePublication(deps, &handlers)
 	wireProcessManager(deps, &handlers)
 	wireActionRequired(deps, &handlers)
 
@@ -244,29 +240,7 @@ func wireCompute(deps *apiDependencies, handlers *httpapi.Handlers) {
 	handlers.AdminInstances = prescompute.NewAdminHandler(adminQueries, adminDeletion)
 }
 
-func wirePublication(deps *apiDependencies, handlers *httpapi.Handlers) {
-	// Web 公開の保存先は #211 で接続する。
-	queries := apppublication.NewQueries(
-		apppublication.UnavailablePublicNames{},
-		apppublication.UnavailableEndpoints{},
-		deps.access,
-		deps.clock,
-	)
-	registrations := apppublication.NewRegistrations(
-		unavailable.Store[apppublication.RegistrationTx]{
-			Reason: "publication persistence is unavailable",
-		},
-		deps.access,
-		deps.clock,
-		nil,
-	)
-
-	handlers.Publication = prespublication.NewHandler(queries)
-	handlers.PublicationRegistrations = prespublication.NewRegistrationHandler(registrations)
-}
-
 func wireProcessManager(deps *apiDependencies, handlers *httpapi.Handlers) {
-	// Web 公開の Operation は、保存先を接続したとき（#211）に照会へ加える。
 	operations := appprocessmanager.NewLegacyQueries(deps.access, deps.clock, deps.lendings)
 	operationRetry := appprocessmanager.NewRetrier(
 		appprocessmanager.UnavailableRetryStore{},
@@ -298,33 +272,14 @@ func newManagementServices(
 	db *sql.DB,
 	audit *appaudit.Service,
 ) presidentity.ManagementServices {
-	// GitHub App のインストール先は App の秘密鍵が要る（#59、#173）。つなぐまで 501 を返す。
 	store := infraidentity.NewManagementStore(db)
-	clock := system.Clock{}
-	secrets := infraidentity.InvitationSecrets{}
-	githubUsers := infraidentity.NewGitHubUsers(http.DefaultClient, "https://api.github.com")
 
 	return presidentity.ManagementServices{
-		Users: appidentity.NewManagementService(store, clock, secrets, audit),
-		Organizations: appidentity.NewOrganizationService(
+		Users: appidentity.NewManagementService(
 			store,
-			clock,
-			secrets,
+			system.Clock{},
+			infraidentity.InvitationSecrets{},
 			audit,
-		),
-		Members: appidentity.NewOrganizationMemberService(
-			store,
-			clock,
-			secrets,
-			audit,
-			githubUsers,
-		),
-		OrganizationAdmin: appidentity.NewOrganizationAdminService(
-			store,
-			clock,
-			secrets,
-			audit,
-			appidentity.GitHubNotConnected{},
 		),
 	}
 }

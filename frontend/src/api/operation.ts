@@ -9,8 +9,8 @@ import type { components } from "./schema.gen.ts";
 interface Operation {
   readonly id: string;
   readonly kind: string;
-  readonly target: { readonly type: "lending" | "instance" | "endpoint"; readonly id: string };
-  readonly borrower: { readonly kind: "user" | "organization"; readonly id: string };
+  readonly target: { readonly type: "lending" | "instance"; readonly id: string };
+  readonly borrower: { readonly kind: "user"; readonly id: string };
   readonly lendingId: string;
   readonly requestedBy: string | undefined;
   readonly status: OperationStatus;

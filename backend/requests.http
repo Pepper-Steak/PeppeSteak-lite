@@ -44,8 +44,7 @@ Content-Type: application/json
     "cpuCores": 2,
     "memoryMiB": 2048,
     "storageGiB": 20,
-    "instanceCount": 2,
-    "publicNameCount": 0
+    "instanceCount": 2
   }
 }
 
@@ -138,7 +137,7 @@ Origin: {{origin}}
 Sec-Fetch-Site: same-origin
 Content-Type: application/json
 
-{"borrower":{"kind":"user","id":"dev-bob"},"expiresAt":"2020-01-01T00:00:00Z","limits":{"cpuCores":1,"memoryMiB":1024,"storageGiB":20,"instanceCount":1,"publicNameCount":0}}
+{"borrower":{"kind":"user","id":"dev-bob"},"expiresAt":"2020-01-01T00:00:00Z","limits":{"cpuCores":1,"memoryMiB":1024,"storageGiB":20,"instanceCount":1}}
 
 ### 不正な上限。422 lending.invalid_limits
 POST {{baseUrl}}/api/v1/admin/lendings
@@ -147,7 +146,7 @@ Origin: {{origin}}
 Sec-Fetch-Site: same-origin
 Content-Type: application/json
 
-{"borrower":{"kind":"user","id":"dev-bob"},"expiresAt":"2035-01-01T00:00:00Z","limits":{"cpuCores":0,"memoryMiB":1024,"storageGiB":20,"instanceCount":1,"publicNameCount":0}}
+{"borrower":{"kind":"user","id":"dev-bob"},"expiresAt":"2035-01-01T00:00:00Z","limits":{"cpuCores":0,"memoryMiB":1024,"storageGiB":20,"instanceCount":1}}
 
 ### 0を許す項目でも省略は拒否する。422 request.required_field
 POST {{baseUrl}}/api/v1/admin/lendings
@@ -174,7 +173,7 @@ Origin: {{origin}}
 Sec-Fetch-Site: same-origin
 Content-Type: application/json
 
-{"borrower":{"kind":"organization","id":"{{organizationId}}"},"expiresAt":"2035-01-01T00:00:00Z","limits":{"cpuCores":2,"memoryMiB":2048,"storageGiB":20,"instanceCount":2,"publicNameCount":1}}
+{"borrower":{"kind":"organization","id":"{{organizationId}}"},"expiresAt":"2035-01-01T00:00:00Z","limits":{"cpuCores":2,"memoryMiB":2048,"storageGiB":20,"instanceCount":2}}
 
 ### 認証・利用者管理 API のリクエスト例
 # 実DB・IdP・セッションのPort接続はIssue #10で行う。

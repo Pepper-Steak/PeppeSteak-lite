@@ -51,7 +51,7 @@ var lendingErrors = []apperror.Mapping{
 		Kind:    apperror.KindInvalid,
 		Code:    "lending.invalid_limits",
 		Field:   "limits",
-		Message: "resource limits must be positive; publicNameCount may be zero",
+		Message: "resource limits must be positive",
 	},
 	{
 		Target:  domain.ErrDuplicate,

@@ -64,10 +64,10 @@ func TestInstanceHTTPFlow(t *testing.T) {
 
 	location := first.Header().Get("Location")
 	expectVMStatus(t, api.call(t, "owner", http.MethodGet, location, "", ""), 200)
-	expectVMStatus(t, api.call(t, "bob", http.MethodGet, location, "", ""), 200)
+	expectVMStatus(t, api.call(t, "alice", http.MethodGet, location, "", ""), 200)
 	expectVMStatus(t, api.call(t, "outsider", http.MethodGet, location, "", ""), 404)
 
-	if !slices.Equal(api.store.data.keys, []string{"alice-key", "bob-key"}) ||
+	if !slices.Equal(api.store.data.keys, []string{"alice-key"}) ||
 		!api.store.data.vm.LookupEnabled {
 		t.Fatal("incorrect key snapshot or lookup default")
 	}
@@ -77,18 +77,11 @@ func TestInstanceHTTPFlow(t *testing.T) {
 		t.Fatal("non-idempotent replay")
 	}
 
-	members := api.store.data.scope.Members
-	api.store.data.scope.Members = []string{"bob"}
-
-	expectVMStatus(t, create("alice", createBody), 404)
-
-	api.store.data.scope.Members = members
-
 	expectVMStatus(t, create("alice", strings.Replace(createBody, "demo", "other", 1)), 422)
 
 	path := "/api/v1/instances/" + operation.Target.Id
-	expectVMStatus(t, api.call(t, "bob", http.MethodPatch, path, "", "{}"), 422)
-	patched := api.call(t, "bob", http.MethodPatch, path, "", `{"keyLookupEnabled":false}`)
+	expectVMStatus(t, api.call(t, "alice", http.MethodPatch, path, "", "{}"), 422)
+	patched := api.call(t, "alice", http.MethodPatch, path, "", `{"keyLookupEnabled":false}`)
 	expectVMStatus(t, patched, 200)
 
 	var instance openapi.Instance
@@ -99,7 +92,7 @@ func TestInstanceHTTPFlow(t *testing.T) {
 	}
 
 	if instance.Id != operation.Target.Id || instance.KeyLookupEnabled ||
-		instance.Borrower != (openapi.BorrowerRef{Kind: openapi.BorrowerKindOrganization, Id: "team"}) ||
+		instance.Borrower != (openapi.BorrowerRef{Kind: openapi.BorrowerKindUser, Id: "alice"}) ||
 		instance.ActiveOperationId == nil || *instance.ActiveOperationId != operation.Id ||
 		instance.ObservedAt != nil {
 		t.Fatalf("PATCH response: %+v", instance)
@@ -110,7 +103,7 @@ func TestInstanceHTTPFlow(t *testing.T) {
 		t.Fatal("PATCH must only change lookup")
 	}
 
-	expectVMStatus(t, api.call(t, "bob", http.MethodPost, path+"/stop", "stop-001", ""), 409)
+	expectVMStatus(t, api.call(t, "alice", http.MethodPost, path+"/stop", "stop-001", ""), 409)
 	api.store.data.vm.Lifecycle = "ready"
 	api.store.data.vm.Observed = "running"
 	api.store.data.vm.ActiveOperationID = ""
@@ -122,7 +115,7 @@ func TestInstanceHTTPFlow(t *testing.T) {
 		}
 
 		expectVMStatus(t, api.call(t, "outsider", method, url, "foreign-key", ""), 404)
-		expectVMStatus(t, api.call(t, "bob", method, url, action+"-request", ""), 202)
+		expectVMStatus(t, api.call(t, "alice", method, url, action+"-request", ""), 202)
 		api.store.data.vm.ActiveOperationID = ""
 		api.store.data.vm.Observed = api.store.data.vm.Desired
 	}

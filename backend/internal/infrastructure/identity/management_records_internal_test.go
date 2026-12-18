@@ -54,7 +54,7 @@ func TestManagementRecords(t *testing.T) {
 
 	now := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
 
-	invite, err := domain.NewInvitation("invite", "alice", "", "digest", now)
+	invite, err := domain.NewInvitation("invite", "alice", "digest", now)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -123,7 +123,7 @@ func checkInvitationStates(
 ) {
 	t.Helper()
 
-	duplicate, err := domain.NewInvitation("invite-duplicate", "alice", "", "digest", now)
+	duplicate, err := domain.NewInvitation("invite-duplicate", "alice", "digest", now)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -136,7 +136,6 @@ func checkInvitationStates(
 	expired, err := domain.RestoreInvitation(
 		"old",
 		"alice",
-		"",
 		"old-digest",
 		now.Add(-time.Hour),
 		false,
@@ -163,7 +162,6 @@ func checkInvitationStates(
 	used, err := domain.RestoreInvitation(
 		"used",
 		"alice",
-		"",
 		"used-digest",
 		now.Add(time.Hour),
 		true,

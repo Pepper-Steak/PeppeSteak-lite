@@ -15,7 +15,6 @@ interface LendingResponse {
     readonly cpuCores: number;
     readonly instanceCount: number;
     readonly memoryMiB: number;
-    readonly publicNameCount: number;
     readonly storageGiB: number;
   };
   readonly status: "active";
@@ -23,7 +22,6 @@ interface LendingResponse {
     readonly cpuCores: number;
     readonly instanceCount: number;
     readonly memoryMiB: number;
-    readonly publicNameCount: number;
     readonly storageGiB: number;
   };
 }
@@ -73,7 +71,6 @@ const lending: LendingResponse = {
     cpuCores: 8,
     instanceCount: 4,
     memoryMiB: 16_384,
-    publicNameCount: 3,
     storageGiB: 200,
   },
   status: "active",
@@ -81,7 +78,6 @@ const lending: LendingResponse = {
     cpuCores: 0,
     instanceCount: 0,
     memoryMiB: 0,
-    publicNameCount: 0,
     storageGiB: 0,
   },
 };
@@ -95,8 +91,7 @@ const size: CatalogSize = {
   storageGiB: 20,
 };
 const viewerResponse: unknown = {
-  borrowers: [{ displayName: "Alice", id: borrowerId, kind: "user", organizationAdmin: false }],
-  canCreateOrganization: false,
+  borrowers: [{ displayName: "Alice", id: borrowerId, kind: "user" }],
   displayName: "Alice",
   id: borrowerId,
   role: "borrower",
@@ -170,8 +165,6 @@ const responseFor = (request: Request, state: MockState): MockResponse | undefin
       return { body: instanceFor(state.createdName), status: 200 };
     case `GET /api/v1/instances/${instanceId}/connection`:
       return { body: connectionResponse, status: 200 };
-    case `GET /api/v1/borrowers/${borrowerId}/endpoints`:
-      return { body: { items: [] }, status: 200 };
     default:
       return undefined;
   }

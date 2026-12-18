@@ -7,16 +7,11 @@ const rankedReasons = [
   ["worker_stopped", "history"],
   ["compute_host_unreachable", "hosts"],
   ["operation_retry_limit_reached", "history"],
-  ["publication_certificate_unavailable", "borrowers"],
   ["state_drift_unrecoverable", "hosts"],
   ["datacenter_firewall_disabled", "hosts"],
   ["operation_waiting_for_input", "history"],
   ["storage_usage_high", "none"],
   ["secret_expiring", "none"],
-  ["organization_application_pending", "organizations"],
-  ["github_org_sync_failed", "organizations"],
-  ["github_org_link_lost", "organizations"],
-  ["organization_without_admin", "organizations"],
 ] as const;
 
 type ActionReason = ApiActionReason;

@@ -156,18 +156,6 @@ func TestListInstancesFiltersBorrowerAndOrders(t *testing.T) {
 		!views[0].CreatedAt.Equal(time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)) {
 		t.Fatalf("unexpected view %+v", views[0])
 	}
-
-	orgViews, err := reader.ListInstances(
-		context.Background(), identity.BorrowerReference{OrganizationID: "same"},
-	)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	if len(orgViews) != 1 || orgViews[0].ID != "org" ||
-		orgViews[0].Borrower != (identity.BorrowerReference{OrganizationID: "same"}) {
-		t.Fatalf("org views = %+v", orgViews)
-	}
 }
 
 func TestListInstancesOrdersBySubSecondTime(t *testing.T) {

@@ -16,7 +16,7 @@ export const borrowerHomeNextAction = ({
     return "retry";
   }
   if (hasInstances) {
-    return "publish";
+    return "connect";
   }
   if (!hasKeys) {
     return "start";
